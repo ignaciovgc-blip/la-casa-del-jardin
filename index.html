@@ -3390,7 +3390,9 @@ const CREMAS={vainilla:['#FFF0C2','Vainilla','#2F3B2C'],rosa:['#F3B5C2','Fresa',
   tomate:['#B93A26','Tomate','#FFFFFF'],nata:['#FFF3D6','Nata','#2F3B2C'],pesto:['#5C7D34','Pesto','#FFFFFF'],yogur:['#FFFBEF','Yogur','#2F3B2C'],mostaza:['#E8B530','Mostaza','#2F3B2C']};
 /* Sobre el plato, el huevo va frito y la miel en gotas */
 const ADORNO={huevo:'frito',miel:'gotamiel'};
-const faltaBase=()=>{const b=RECETAS[receta].base;return Object.keys(b).filter(k=>yo.frutas[k]<b[k]);};
+/* Lo que ya está puesto en el plato también cuenta para la receta */
+const enPlato=(r,k)=>yo.dulces[r].deco.filter(q=>q.t===k).length;
+const faltaBase=(r=receta)=>{const b=RECETAS[r].base;return Object.keys(b).filter(k=>yo.frutas[k]+enPlato(r,k)<b[k]);};
 const textoFalta=()=>{const f=faltaBase();return f.length?`Para esta receta falta ${f.map(k=>NOMFRUTA[k].toLowerCase()).join(' y ')}. ¡En la granja hay!<button class="btn" data-a="ir" data-p="granja">Ir a la granja</button>`:'';};
 const BASES={
   pastel:c=>`<ellipse cx="200" cy="262" rx="190" ry="30" fill="#7FA9B5"/><ellipse cx="200" cy="256" rx="190" ry="29" fill="#fff"/><ellipse cx="200" cy="256" rx="158" ry="21" fill="#E3EEF0"/>
@@ -3438,8 +3440,8 @@ function verCocina(){
     $('#chef').innerHTML=trasMesa(yo.avatar);
     $('#coc-saludo').textContent=`Hola ${yo.nombre}, ¿qué te apetece cocinar hoy?`;
     $('#recetas').innerHTML=Object.keys(RECETAS).map(r=>{
-      const b=RECETAS[r].base,l=Object.keys(b);
-      return`<button class="receta" data-a="receta" data-r="${r}"><span class="tarta">${dulceDentro(r)}</span><b>${RECETAS[r].n}</b><span class="oculto">Necesita ${l.map(k=>NOMFRUTA[k].toLowerCase()).join(' y ')}</span><span class="base">${l.map(k=>ic(k,yo.frutas[k]<b[k]?'no':'')).join('')}</span></button>`;
+      const l=Object.keys(RECETAS[r].base),f=faltaBase(r);
+      return`<button class="receta" data-a="receta" data-r="${r}"><span class="tarta">${dulceDentro(r)}</span><b>${RECETAS[r].n}</b><span class="oculto">Necesita ${l.map(k=>NOMFRUTA[k].toLowerCase()).join(' y ')}</span><span class="base">${l.map(k=>ic(k,f.includes(k)?'no':'')).join('')}</span></button>`;
     }).join('');
     return;
   }
@@ -3481,7 +3483,7 @@ function terminarDulce(){
   const R=RECETAS[receta],d=yo.dulces[receta];
   if(!d.deco.length){globo('g-cocina',hayCosecha()?'Pon al menos un adorno y lo celebramos.':sinFruta());return;}
   if(faltaBase().length){son.clic();globo('g-cocina',textoFalta());return;}
-  for(const k in R.base)yo.frutas[k]-=R.base[k];
+  for(const k in R.base)yo.frutas[k]-=Math.max(0,R.base[k]-enPlato(receta,k));
   const pg=darPegatina();yo.cocinados[receta]++;
   abrir(`<div class="centro"><h2>${R.ole}, ${esc(yo.nombre)}!</h2><div class="tarta" style="margin:0 auto">${dulceDentro(receta)}</div>
     ${premio(pg)}
