@@ -396,7 +396,16 @@ dialog.simple{position:fixed;top:10px;left:0;right:0;z-index:45;box-shadow:0 0 0
 
 /* Despensa y recetas */
 #despensa{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-.base{display:flex;gap:6px;justify-content:center;min-height:26px}
+.base{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;min-height:26px}
+.base i{display:flex;align-items:center;gap:2px;font-style:normal;font-weight:800;font-size:16px}
+.lista-coc{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.lista-coc li{display:flex;align-items:center;gap:5px;min-height:36px;padding:2px 10px 2px 6px;border-radius:18px;border:2px dashed var(--madera);
+  background:var(--vainilla);font-weight:800;font-size:15px;line-height:1.2;white-space:nowrap}
+.lista-coc .ic{width:26px;height:26px}
+.lista-coc .si{border-style:solid;border-color:#3C6B38;background:#DDEFC9}
+.lista-coc .si span:first-of-type::after{content:" ✓"}
+.lista-coc.grande{margin-top:10px}
+.lista-coc.grande li{font-size:18px;min-height:46px}
 .base .ic{width:26px;height:26px}
 .base .no{opacity:.3}
 
@@ -835,6 +844,7 @@ dialog.simple{position:fixed;top:10px;left:0;right:0;z-index:45;box-shadow:0 0 0
   <symbol id="i-frito" viewBox="0 0 64 64"><path d="M14 14q12-13 24-6 16-2 18 13 8 12-2 22-6 16-22 13-16 5-22-9-10-10-2-20-1-8 6-13z" fill="#fff" stroke="#E4DCCB" stroke-width="2"/><circle cx="32" cy="32" r="12" fill="#F7B52E"/><path d="M25 30q2-5 7-5" stroke="#FFE39A" stroke-width="3.500" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-queso" viewBox="0 0 64 64"><path d="M4 33L43 10q14 8 17 23z" fill="#FBE08A"/><path d="M4 33h56v21H4z" fill="#F4C13D"/><g fill="#D99F22"><circle cx="18" cy="44" r="5"/><circle cx="36" cy="40" r="3.500"/><circle cx="48" cy="47" r="5"/><ellipse cx="41" cy="23" rx="5" ry="3"/></g></symbol>
   <symbol id="i-miel" viewBox="0 0 64 64"><path d="M14 20h36q6 6 6 16 0 24-10 24H18Q8 60 8 36q0-10 6-16z" fill="#EFA02E"/><path d="M12 8h40v12H12z" fill="#A8582F"/><path d="M12 32h40v16H12z" fill="#FFF1CF"/><path d="M32 34l6 3v6l-6 3-6-3v-6z" fill="#EFA02E"/></symbol>
+  <symbol id="i-gotaleche" viewBox="0 0 64 64"><path d="M32 6c12 16 19 25 19 35a19 19 0 0 1-38 0C13 31 20 22 32 6z" fill="#fff" stroke="#8FB4C2" stroke-width="3"/><path d="M22 42q1 9 9 10" stroke="#CFE3EA" stroke-width="5" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-gotamiel" viewBox="0 0 64 64"><path d="M32 6c12 16 19 25 19 35a19 19 0 0 1-38 0C13 31 20 22 32 6z" fill="#EFA02E"/><path d="M22 42q1 9 9 10" stroke="#FFDf94" stroke-width="5" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-comida" viewBox="0 0 64 64"><path d="M8 28L14 8l6 14 6-18 6 18 8-17 3 17 9-12 4 18z" fill="#EBC04C"/><path d="M8 28h48l-6 32H14z" fill="#A8703F"/><path d="M8 28h48l-1.500 8h-45z" fill="#6B4226"/></symbol>
   <symbol id="i-semilla" viewBox="0 0 64 64"><path d="M32 5c15 13 20 25 18 36-2 12-10 18-18 18s-16-6-18-18c-2-11 3-23 18-36z" fill="#A8703F"/><path d="M27 20c-6 8-8 15-7 22" stroke="#E2B67E" stroke-width="5" fill="none" stroke-linecap="round"/></symbol>
@@ -1154,6 +1164,7 @@ dialog.simple{position:fixed;top:10px;left:0;right:0;z-index:45;box-shadow:0 0 0
         <div class="globo" id="g-cocina"></div>
         <div class="escena mesa" id="mesa"></div>
         <div class="utiles">
+          <ul class="lista-coc" id="coc-lista" aria-label="Ingredientes de la receta"></ul>
           <div class="cajon" id="despensa"></div>
           <div class="cremas" id="cremas"></div>
           <div class="pie" id="coc-pie"></div>
@@ -1283,15 +1294,15 @@ const PRODUCTOS=['leche','huevo','queso','miel'];
 const UNIDAD={leche:['botella de leche','botellas de leche'],huevo:['huevo','huevos'],queso:['queso','quesos'],miel:['tarro de miel','tarros de miel']};
 Object.assign(NOMFRUTA,{leche:'Leche',huevo:'Huevo',queso:'Queso',miel:'Miel'});
 /* Lo que se puede colocar sobre un plato, y todo lo que hay en la despensa */
-const DECOS=[...FRUTAS,'queso','huevo','miel'],ALIMENTOS=[...DECOS,'leche'];
-/* base: lo que gasta la receta al terminarla */
+const DECOS=[...FRUTAS,'queso','huevo','miel','leche'],ALIMENTOS=DECOS;
+/* base: cuánto hay que poner en el plato para poder terminar la receta */
 const RECETAS={
-  pizza:{n:'Pizza',el:'la pizza',del:'de la pizza',fin:'¡Pizza terminada!',ole:'¡Qué pizza tan rica',cremas:['tomate','nata','pesto'],salsa:1,base:{queso:1}},
-  pasta:{n:'Pasta',el:'la pasta',del:'de la pasta',fin:'¡Pasta terminada!',ole:'¡Qué pasta tan rica',cremas:['tomate','nata','pesto'],salsa:1,base:{huevo:1}},
-  ensalada:{n:'Ensalada',el:'la ensalada',del:'de la ensalada',fin:'¡Ensalada terminada!',ole:'¡Qué ensalada tan fresca',cremas:['yogur','mostaza','pesto'],salsa:1,base:{huevo:1}},
-  pastel:{n:'Pastel',el:'el pastel',del:'del pastel',fin:'¡Pastel terminado!',ole:'¡Qué pastel tan bonito',cremas:['vainilla','rosa','choco'],base:{huevo:1,leche:1}},
-  galletas:{n:'Galletas',el:'las galletas',del:'de las galletas',fin:'¡Galletas terminadas!',ole:'¡Qué galletas tan ricas',cremas:['vainilla','rosa','choco'],base:{huevo:1}},
-  brownie:{n:'Brownie',el:'el brownie',del:'del brownie',fin:'¡Brownie terminado!',ole:'¡Qué brownie tan rico',cremas:['vainilla','rosa','choco'],base:{huevo:1,leche:1}}
+  pizza:{n:'Pizza',el:'la pizza',del:'de la pizza',fin:'¡Pizza terminada!',ole:'¡Qué pizza tan rica',cremas:['tomate','nata','pesto'],salsa:1,base:{tomate:2,queso:2,huevo:1}},
+  pasta:{n:'Pasta',el:'la pasta',del:'de la pasta',fin:'¡Pasta terminada!',ole:'¡Qué pasta tan rica',cremas:['tomate','nata','pesto'],salsa:1,base:{tomate:2,huevo:2,queso:1}},
+  ensalada:{n:'Ensalada',el:'la ensalada',del:'de la ensalada',fin:'¡Ensalada terminada!',ole:'¡Qué ensalada tan fresca',cremas:['yogur','mostaza','pesto'],salsa:1,base:{zanahoria:1,manzana:1,tomate:2,huevo:1,queso:1}},
+  pastel:{n:'Pastel',el:'el pastel',del:'del pastel',fin:'¡Pastel terminado!',ole:'¡Qué pastel tan bonito',cremas:['vainilla','rosa','choco'],base:{huevo:2,leche:2}},
+  galletas:{n:'Galletas',el:'las galletas',del:'de las galletas',fin:'¡Galletas terminadas!',ole:'¡Qué galletas tan ricas',cremas:['vainilla','rosa','choco'],base:{huevo:1,leche:1,miel:1}},
+  brownie:{n:'Brownie',el:'el brownie',del:'del brownie',fin:'¡Brownie terminado!',ole:'¡Qué brownie tan rico',cremas:['vainilla','rosa','choco'],base:{huevo:2,leche:1,miel:1}}
 };
 const VIDAS=3,CADA_PREMIO=5;
 /* Canciones propias: cuántas por niño y cuántas notas tiene cada una */
@@ -3388,12 +3399,23 @@ setInterval(()=>{
 let fruta=null,receta=null;
 const CREMAS={vainilla:['#FFF0C2','Vainilla','#2F3B2C'],rosa:['#F3B5C2','Fresa','#2F3B2C'],choco:['#6F4327','Chocolate','#FFFFFF'],
   tomate:['#B93A26','Tomate','#FFFFFF'],nata:['#FFF3D6','Nata','#2F3B2C'],pesto:['#5C7D34','Pesto','#FFFFFF'],yogur:['#FFFBEF','Yogur','#2F3B2C'],mostaza:['#E8B530','Mostaza','#2F3B2C']};
-/* Sobre el plato, el huevo va frito y la miel en gotas */
-const ADORNO={huevo:'frito',miel:'gotamiel'};
-/* Lo que ya está puesto en el plato también cuenta para la receta */
+/* Sobre el plato, el huevo va frito, y la miel y la leche en gotas */
+const ADORNO={huevo:'frito',miel:'gotamiel',leche:'gotaleche'};
+/* Cada receta pide unas cantidades exactas. Se puede poner más, pero no menos. */
+const cuantos=(k,n)=>plural(n,...(UNIDAD[k]||[NOMFRUTA[k].toLowerCase(),PLURFRUTA[k]]));
+const enumera=b=>{const l=Object.keys(b).map(k=>cuantos(k,b[k]));return l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:l[0]||'';};
 const enPlato=(r,k)=>yo.dulces[r].deco.filter(q=>q.t===k).length;
-const faltaBase=(r=receta)=>{const b=RECETAS[r].base;return Object.keys(b).filter(k=>yo.frutas[k]+enPlato(r,k)<b[k]);};
-const textoFalta=()=>{const f=faltaBase();return f.length?`Para esta receta falta ${f.map(k=>NOMFRUTA[k].toLowerCase()).join(' y ')}. ¡En la granja hay!<button class="btn" data-a="ir" data-p="granja">Ir a la granja</button>`:'';};
+/* Lo que falta por poner en el plato */
+const faltaPoner=r=>{const b=RECETAS[r].base,f={};for(const k in b){const n=b[k]-enPlato(r,k);if(n>0)f[k]=n;}return f;};
+/* De eso, lo que tampoco está en la despensa */
+const faltaTener=r=>{const p=faltaPoner(r),f={};for(const k in p)if(p[k]>yo.frutas[k])f[k]=p[k]-yo.frutas[k];return f;};
+function consejoCocina(){
+  const R=RECETAS[receta],p=faltaPoner(receta),t=faltaTener(receta);
+  if(!Object.keys(p).length)return`¡Ya está todo! Toca «${R.fin}» para cocinar.`;
+  const k=Object.keys(t)[0],g=PRODUCTOS.includes(k);
+  if(k&&!Object.keys(p).some(x=>yo.frutas[x]>0))return`Aún falta poner ${enumera(p)}.<button class="btn" data-a="ir" data-p="${g?'granja':'huerto'}">Ir a la ${g?'granja':'huerta'}</button>`;
+  return`Falta poner ${enumera(p)}. Elige en la despensa y toca ${R.el}.`;
+}
 const BASES={
   pastel:c=>`<ellipse cx="200" cy="262" rx="190" ry="30" fill="#7FA9B5"/><ellipse cx="200" cy="256" rx="190" ry="29" fill="#fff"/><ellipse cx="200" cy="256" rx="158" ry="21" fill="#E3EEF0"/>
     <path d="M60 112v118c0 22 63 38 140 38s140-16 140-38V112z" fill="#DCA45E"/><path d="M60 196c0 20 63 34 140 34s140-14 140-34v12c0 20-63 34-140 34S60 228 60 208z" fill="#C65A5F"/>
@@ -3440,20 +3462,23 @@ function verCocina(){
     $('#chef').innerHTML=trasMesa(yo.avatar);
     $('#coc-saludo').textContent=`Hola ${yo.nombre}, ¿qué te apetece cocinar hoy?`;
     $('#recetas').innerHTML=Object.keys(RECETAS).map(r=>{
-      const l=Object.keys(RECETAS[r].base),f=faltaBase(r);
-      return`<button class="receta" data-a="receta" data-r="${r}"><span class="tarta">${dulceDentro(r)}</span><b>${RECETAS[r].n}</b><span class="oculto">Necesita ${l.map(k=>NOMFRUTA[k].toLowerCase()).join(' y ')}</span><span class="base">${l.map(k=>ic(k,f.includes(k)?'no':'')).join('')}</span></button>`;
+      const b=RECETAS[r].base,l=Object.keys(b),f=faltaTener(r);
+      return`<button class="receta" data-a="receta" data-r="${r}"><span class="tarta">${dulceDentro(r)}</span><b>${RECETAS[r].n}</b><span class="oculto">Necesita ${enumera(b)}</span><span class="base">${l.map(k=>`<i class="${f[k]?'no':''}">${b[k]}${ic(k)}</i>`).join('')}</span></button>`;
     }).join('');
     return;
   }
   const R=RECETAS[receta];
   $('#mesa').innerHTML=`<button class="tarta" data-a="dulce" id="dulce" aria-label="${R.n}. Toca para colocar lo que has elegido"></button>`;
   pintaCocina();
-  globo('g-cocina',textoFalta()||(hayCosecha()?`Elige algo de tu despensa y después toca ${R.el}.`:yo.dulces[receta].deco.length?'¡Qué buena pinta! ¿Lo terminamos?':sinFruta()));
+  globo('g-cocina',consejoCocina());
 }
 const sinFruta=()=>'Puedes elegir la crema o la salsa. Para decorar, primero hay que cosechar.<button class="btn" data-a="ir" data-p="huerto">Ir a la huerta</button>';
 function pintaCocina(){
   const d=yo.dulces[receta];
   $('#dulce').innerHTML=dulceDentro(receta);
+  const B=RECETAS[receta].base;
+  $('#coc-lista').innerHTML=Object.keys(B).map(k=>{const n=enPlato(receta,k),si=n>=B[k];
+    return`<li class="${si?'si':''}">${ic(k)}<span>${n} de ${B[k]}</span><span class="oculto">${PRODUCTOS.includes(k)?UNIDAD[k][1]:PLURFRUTA[k]}${si?', listo':''}</span></li>`;}).join('');
   $('#despensa').innerHTML=ALIMENTOS.map(f=>`<button class="util ${yo.frutas[f]?'':'vacio'}" data-a="fruta" data-f="${f}" aria-pressed="${fruta===f}" aria-label="${NOMFRUTA[f]}: quedan ${yo.frutas[f]}">${ic(f)}${yo.frutas[f]}</button>`).join('');
   $('#cremas').innerHTML=RECETAS[receta].cremas.map(k=>`<button class="crema" data-a="crema" data-c="${k}" aria-label="${RECETAS[receta].salsa?'Salsa':'Crema'} de ${CREMAS[k][1].toLowerCase()}" aria-pressed="${d.crema===k}" style="background:${CREMAS[k][0]};color:${CREMAS[k][2]}">${CREMAS[k][1]}</button>`).join('');
   $('#coc-pie').innerHTML=`<button class="util ancho" data-a="fruta" data-f="quitar" aria-pressed="${fruta==='quitar'}">${ic('quitar')}Quitar</button><button class="btn" data-a="terminarDulce">${RECETAS[receta].fin}</button>`;
@@ -3463,29 +3488,39 @@ const HUECOS=[[50,34],[23,34],[77,34],[23,66],[50,66],[77,66],[42,45],[58,45],[3
 function tocarDulce(e){
   const R=RECETAS[receta],d=yo.dulces[receta].deco,b=$('#dulce').getBoundingClientRect(),teclado=e.detail===0&&!e.clientX;
   const x=teclado?null:(e.clientX-b.left)/b.width*100,y=teclado?null:(e.clientY-b.top)/b.height*100;
-  if(!fruta){son.clic();globo('g-cocina',hayCosecha()?`Primero elige algo de tu cosecha. Después toca ${R.el}.`:sinFruta());return;}
+  if(!fruta){son.clic();globo('g-cocina',hayCosecha()?`Primero elige algo de tu despensa. Después toca ${R.el}.`:sinFruta());return;}
   if(fruta==='quitar'){
     if(!d.length){son.clic();globo('g-cocina','Todavía no hay nada que quitar.');return;}
     let k=d.length-1;
     if(!teclado){let m=1e9;d.forEach((q,i)=>{const z=Math.hypot(q.x-x,(q.y-y)*.75);if(z<=m){m=z;k=i;}});if(m>13){globo('g-cocina','Toca justo encima de lo que quieres quitar.');return;}}
-    yo.frutas[d[k].t]++;d.splice(k,1);son.clic();globo('g-cocina','Hecho. Vuelve a la bandeja.');
+    yo.frutas[d[k].t]++;d.splice(k,1);son.clic();globo('g-cocina','Hecho. Vuelve a la despensa. '+consejoCocina());
   }else{
     if(!yo.frutas[fruta]){son.clic();globo('g-cocina','De eso no queda. Prueba con otra cosa o cosecha más en la huerta.');return;}
     const h=HUECOS[d.length%HUECOS.length];
     d.push(Object.assign({t:fruta},teclado?sobre(receta,h[0],h[1]):sobre(receta,x,y)));
     yo.frutas[fruta]--;nota(660,0,.18,'triangle');
-    globo('g-cocina',uno(['¡Qué rico!','¡Queda precioso!','¡Buena idea!'])+` Cuando te guste, toca «${R.fin}».`);
+    globo('g-cocina',uno(['¡Qué rico!','¡Queda precioso!','¡Buena idea!'])+' '+consejoCocina());
     if(!yo.frutas[fruta])fruta=null;
   }
   guardar();pintaCocina();barra();
 }
 function terminarDulce(){
   const R=RECETAS[receta],d=yo.dulces[receta];
-  if(!d.deco.length){globo('g-cocina',hayCosecha()?'Pon al menos un adorno y lo celebramos.':sinFruta());return;}
-  if(faltaBase().length){son.clic();globo('g-cocina',textoFalta());return;}
-  for(const k in R.base)yo.frutas[k]-=Math.max(0,R.base[k]-enPlato(receta,k));
+  const p=faltaPoner(receta),t=faltaTener(receta);
+  if(Object.keys(p).length){
+    /* Aviso grande: en el bocadillo podía pasar desapercibido */
+    const sitio=(l,a,n)=>Object.keys(t).some(k=>l.includes(k))?`<button class="btn" data-a="irCerrando" data-p="${a}">Ir a la ${n}</button>`:'';
+    son.clic();globo('g-cocina',consejoCocina());
+    abrir(`<div class="centro"><h2>Todavía no ${{el:'está listo',la:'está lista',las:'están listas'}[R.el.split(' ')[0]]}</h2>
+      <p>Para ${R.el} falta poner:</p><ul class="lista-coc grande">${Object.keys(p).map(k=>`<li>${ic(k)}<span>${cuantos(k,p[k])}</span></li>`).join('')}</ul>
+      ${Object.keys(t).length?`<p style="margin-top:12px">En la despensa no hay suficiente. Consigue ${enumera(t)}.</p>`:''}
+      <div class="fila"><button class="btn claro" data-a="cerrar">Seguir cocinando</button>${sitio(FRUTAS,'huerto','huerta')}${sitio(PRODUCTOS,'granja','granja')}</div></div>`);
+    return;
+  }
+  /* Los ingredientes ya salieron de la despensa al ponerlos en el plato */
   const pg=darPegatina();yo.cocinados[receta]++;
   abrir(`<div class="centro"><h2>${R.ole}, ${esc(yo.nombre)}!</h2><div class="tarta" style="margin:0 auto">${dulceDentro(receta)}</div>
+    <p style="font-weight:800;margin-top:10px">¡Plato cocinado! Ha llevado ${enumera(R.base)}.</p>
     ${premio(pg)}
     <div class="fila"><button class="btn" data-a="cerrar">Preparar otra receta</button></div></div>`);
   yo.dulces[receta]={crema:d.crema,deco:[]};fruta=null;receta=null;
@@ -4287,8 +4322,7 @@ const A={
   receta:b=>{receta=b.dataset.r;fruta=null;verCocina();enfocar('cocina');},
   recetas:()=>{receta=null;fruta=null;verCocina();enfocar('cocina');},
   fruta:b=>{fruta=b.dataset.f;
-    if(fruta==='leche'){fruta=null;globo('g-cocina','La leche va dentro de la masa. En la granja también puedes hacer queso con ella.');}
-    else if(fruta!=='quitar'&&!yo.frutas[fruta]){
+    if(fruta!=='quitar'&&!yo.frutas[fruta]){
       const g=PRODUCTOS.includes(fruta);fruta=null;
       globo('g-cocina',`De eso no queda. Puedes conseguir más.<button class="btn" data-a="ir" data-p="${g?'granja':'huerto'}">Ir a la ${g?'granja':'huerta'}</button>`);
     }
@@ -4297,6 +4331,7 @@ const A={
   crema:b=>{yo.dulces[receta].crema=b.dataset.c;guardar();pintaCocina();},
   dulce:(b,e)=>tocarDulce(e),
   terminarDulce,
+  irCerrando:b=>{cerrar();ir(b.dataset.p);},
   hoja:b=>{hoja=b.dataset.h;pila=[];util=libre(hoja)?'pincel':'bote';if(color===BLANCO)color=COLORES[0][0];verArte();enfocar('arte');},
   verDibujos:()=>{cerrar();hoja=null;verArte();enfocar('arte');},
   color:b=>{color=b.dataset.c;if(util==='goma')util=libre(hoja)?'pincel':'bote';pintaUtiles();pistaUtil();},
