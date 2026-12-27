@@ -1,0 +1,20 @@
+# Solo se publican index.html y la carpeta imagenes/
+/*
+!/.gitignore
+!/index.html
+!/imagenes/
+
+# Nunca se publican
+documentos/
+versiones/
+proyecto.json
+en-curso.json
+*.zip
+*.tmp
+*.temp
+*.bak
+*~
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store
