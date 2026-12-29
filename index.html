@@ -901,7 +901,7 @@ dialog.simple{position:fixed;top:10px;left:0;right:0;z-index:45;box-shadow:0 0 0
         <div class="lista" id="lista"></div>
         <div class="para-padres">
           <button class="btn claro" data-a="puertaTiempo"><svg class="ic" aria-hidden="true"><use href="#i-reloj"/></svg>Tiempo de juego (padres)</button>
-          <button class="btn claro" data-a="puertaCopia"><svg class="ic" aria-hidden="true"><use href="#i-bajar"/></svg>Copia de seguridad (padres)</button>
+          <button class="btn claro" data-a="puertaCopia"><svg class="ic" aria-hidden="true"><use href="#i-bajar"/></svg><span id="t-copia">Copia de seguridad (padres)</span></button>
         </div>
         <p class="aviso" id="aviso" hidden>En esta vista no se puede guardar la partida: se perderá al cerrar o recargar. Para conservarla, abre el juego directamente en tu navegador.</p>
       </div>
@@ -1238,6 +1238,9 @@ const objeto=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const pocoMovimiento=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
 
 /* ---------- Almacenamiento seguro ----------
+   AL ACTUALIZAR EL JUEGO: no cambiar PREFIJO ni los nombres de las claves, no llamar a
+   localStorage.clear() y publicar en la misma dirección. Los campos nuevos se añaden en
+   perfilBase() y normaliza(). Después, pasar las pruebas: node pruebas/pruebas.mjs
    Todas las claves llevan nombre y versión. Las próximas versiones del juego deben
    conservar este prefijo, o trasladar los datos como hace migrar(). */
 const PREFIJO='adibou_casa_v1_', VIEJO='juego_educativo_';
@@ -1245,11 +1248,100 @@ const CLAVE=PREFIJO+'perfiles', CLAVE_SON=PREFIJO+'sonido', CLAVE_DIB=PREFIJO+'d
   CLAVE_MIS=PREFIJO+'misterios', CLAVE_AUD=PREFIJO+'audio';
 let puedeGuardar=true;
 function leer(k){try{return localStorage.getItem(k);}catch(e){puedeGuardar=false;return null;}}
-function escribir(k,v){try{localStorage.setItem(k,v);return true;}catch(e){puedeGuardar=false;return false;}}
+function escribir(k,v){try{pon(k,v);return true;}catch(e){puedeGuardar=false;return false;}}
 function clavesCon(pre){
   const l=[];
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(pre))l.push(k);}
   return l;
+}
+/* Aparta una copia de lo que no se puede leer. Va fuera de PREFIJO para que
+   restaurar una copia de seguridad no la borre. Devuelve si ha quedado a salvo. */
+const RESCATE='adibou_casa_rescate_';
+function rescatar(nombre,crudo){
+  try{
+    if(!clavesCon(RESCATE).some(k=>localStorage.getItem(k)===crudo))pon(RESCATE+nombre+'_'+Date.now(),crudo);
+    return true;
+  }catch(e){return false;}
+}
+/* ---------- Copias automáticas ----------
+   Quedan en el mismo dispositivo, fuera de PREFIJO, con el formato del archivo de copia:
+   - ultima: los perfiles la última vez que se jugó, sin dibujos.
+   - previa y previa2: lo que había antes de las dos últimas actualizaciones del juego.
+   - restaurar: lo que había antes de restaurar una copia. */
+const AUTO='adibou_casa_auto_',CLAVE_BOR='adibou_casa_borrados',CLAVE_HUE='adibou_casa_huella',CLAVE_ULT=PREFIJO+'guardado';
+const AUTOS={ultima:'La última vez que se jugó',previa:'Antes de actualizar el juego',previa2:'Antes de la actualización anterior',restaurar:'Antes de restaurar una copia'};
+const CUPO_AUTO=1e6,VERSION_COPIA=1;
+/* Resumen corto de un texto, para saber si ha cambiado */
+function huellaDe(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(36);}
+/* Cambia sola en cada actualización: nadie tiene que acordarse de subir un número */
+const HUELLA=huellaDe((document.currentScript||{}).textContent||'');
+function json(k){try{return JSON.parse(leer(k));}catch(e){return null;}}
+function leeAuto(n){const d=objeto(json(AUTO+n));return Array.isArray(d.perfiles)&&d.perfiles.length?d:null;}
+const sinDibujos=d=>{d=Object.assign({},d,{sinDibujos:true});delete d.dibujos;return d;};
+/* Guarda una clave. Si no cabe, las copias automáticas ceden su sitio: nunca deben
+   impedir que se guarde la partida. Con «suave» solo ceden los dibujos. */
+function pon(k,v,suave){
+  try{localStorage.setItem(k,v);return;}
+  catch(e){
+    const antes=[];
+    try{
+      for(const n of['restaurar','previa']){
+        const d=leeAuto(n);
+        if(!d||!d.dibujos)continue;
+        antes.push([AUTO+n,localStorage.getItem(AUTO+n)]);
+        localStorage.setItem(AUTO+n,JSON.stringify(sinDibujos(d)));
+        try{localStorage.setItem(k,v);return;}catch(x){}
+      }
+      if(!suave)for(const n of['previa2','restaurar','previa']){
+        const c=localStorage.getItem(AUTO+n);
+        if(c===null||k===AUTO+n)continue;
+        antes.push([AUTO+n,c]);localStorage.removeItem(AUTO+n);
+        try{localStorage.setItem(k,v);return;}catch(x){}
+      }
+    }catch(x){}
+    /* No ha servido de nada: las copias vuelven a su sitio, la más completa la última */
+    antes.reverse().forEach(([c,x])=>{try{localStorage.setItem(c,x);}catch(y){}});
+    throw e;
+  }
+}
+function guardaAuto(n,d){
+  let s=JSON.stringify(d);
+  if(s.length>CUPO_AUTO&&d.dibujos)s=JSON.stringify(sinDibujos(d));
+  try{localStorage.setItem(AUTO+n,s);return true;}catch(e){}
+  try{localStorage.setItem(AUTO+n,JSON.stringify(sinDibujos(d)));return true;}catch(e){return false;}
+}
+/* Perfiles que una persona ha eliminado a propósito: no deben volver solos desde una
+   copia automática ni desde otra ventana abierta. */
+const borrados=()=>{const l=json(CLAVE_BOR);return Array.isArray(l)?l:[];};
+const apuntaBorrados=(mas,menos)=>escribir(CLAVE_BOR,JSON.stringify(borrados().filter(x=>!mas.includes(x)&&!menos.includes(x)).concat(mas).slice(-200)));
+/* Eliminar un perfil lo quita también de las copias automáticas */
+function olvida(id){
+  apuntaBorrados([id],[]);
+  for(const n in AUTOS){
+    const d=leeAuto(n);
+    if(!d||!d.perfiles.some(p=>p&&p.id===id))continue;
+    d.perfiles=d.perfiles.filter(p=>p&&p.id!==id);
+    if(d.dibujos)delete d.dibujos[id];
+    if(Array.isArray(d.misterios))d.misterios=d.misterios.filter(m=>m&&m.para!==id);
+    try{if(d.perfiles.length)localStorage.setItem(AUTO+n,JSON.stringify(d));else localStorage.removeItem(AUTO+n);}catch(e){}
+  }
+}
+/* Si la lista de jugadores ha desaparecido, vuelve desde la copia automática más reciente.
+   Eliminar el último perfil deja una lista vacía, no ausente: eso no se toca. */
+let repuesta='';
+function reponer(){
+  for(const n of['ultima','restaurar','previa','previa2']){
+    const d=leeAuto(n),fuera=borrados();if(!d)continue;
+    const l=d.perfiles.filter(p=>p&&!fuera.includes(p.id));if(!l.length)continue;
+    const s=JSON.stringify(l);
+    escribir(CLAVE,s);
+    if(leer(CLAVE_MIS)===null&&Array.isArray(d.misterios))escribir(CLAVE_MIS,JSON.stringify(d.misterios));
+    if(leer(CLAVE_T)===null&&d.tiempo)escribir(CLAVE_T,JSON.stringify(d.tiempo));
+    objeto(d.dibujos)===d.dibujos&&l.forEach(p=>{if(d.dibujos[p.id]&&leer(CLAVE_DIB+p.id)===null)escribir(CLAVE_DIB+p.id,JSON.stringify(d.dibujos[p.id]));});
+    repuesta=cuando(d)||'fecha desconocida';
+    return s;
+  }
+  return null;
 }
 /* Traslada las partidas de versiones anteriores. La clave antigua solo se borra
    cuando la nueva ya está guardada. */
@@ -1506,19 +1598,81 @@ function normaliza(p){
     }).slice(0,MAX_PUESTAS).map(s=>Object.assign({t:s.t},lugar(s.x,s.y)))};
   return q;
 }
-let perfiles=[];
-{
-  const crudo=leer(CLAVE);
-  try{
-    const d=JSON.parse(crudo||'[]');
-    if(Array.isArray(d))perfiles=d.filter(p=>p&&p.nombre&&/^\d{4}-\d\d-\d\d$/.test(p.fechaNacimiento)).map(normaliza);
-  }catch(e){
-    /* Si los datos están dañados, se apartan antes de que la partida nueva los pise */
-    perfiles=[];
-    try{localStorage.setItem('adibou_casa_danado',crudo);}catch(x){}
-  }
+/* Ninguna actualización debe perder jugadores:
+   - apartados: perfiles que no se han podido leer; se vuelven a guardar tal cual.
+   - ilegible: la lista entera no se entiende; se copia aparte antes de seguir.
+   - intocable: no se ha podido copiar, así que no se escribe encima. */
+let perfiles=[],apartados=[],ilegible=false,intocable=false;
+/* recuperar: hay una partida que no se entiende y nadie ha decidido qué hacer. Hasta
+   entonces no se guarda nada. crudos: lo guardado al abrir, antes de adaptarlo. */
+let recuperar=false,crudos=[];
+/* escrito: último texto que esta ventana ha leído o guardado; base: cada perfil en ese momento */
+let escrito=null,base={};
+const anotaBase=()=>{base={};perfiles.forEach(p=>{base[p.id]=JSON.stringify(p);});};
+/* Lee la lista perfil a perfil. Quien no tenga un identificador válido recibe siempre
+   el mismo, y dos perfiles nunca comparten uno. */
+function leePerfiles(l){
+  const r={buenos:[],crudos:[],mal:[]},ids=new Set();
+  l.forEach(p=>{
+    try{
+      if(p&&p.nombre&&/^\d{4}-\d\d-\d\d$/.test(p.fechaNacimiento)){
+        const ini=ID_OK.test(p.id)?String(p.id):'r'+huellaDe(p.nombre+p.fechaNacimiento);
+        let id=ini,n=2;
+        while(ids.has(id))id=ini.slice(0,36)+n++;
+        const c=Object.assign({},p,{id}),q=normaliza(c);
+        ids.add(id);r.buenos.push(q);r.crudos.push(c);return;
+      }
+    }catch(e){}
+    if(p!==null&&p!==undefined)r.mal.push(p);
+  });
+  return r;
 }
-const guardar=()=>{if(yo)revisaMedallas();return escribir(CLAVE,JSON.stringify(perfiles));};
+function cargar(){
+  const crudo=leer(CLAVE)||reponer();
+  perfiles=[];apartados=[];crudos=[];ilegible=intocable=recuperar=false;
+  if(!crudo)return;
+  let d=null;
+  try{d=JSON.parse(crudo);}catch(e){}
+  if(!Array.isArray(d)){
+    ilegible=recuperar=true;
+    intocable=!rescatar('perfiles',crudo);
+    if(intocable)puedeGuardar=false;
+    return;
+  }
+  const r=leePerfiles(d);
+  perfiles=r.buenos;crudos=r.crudos;apartados=r.mal;escrito=crudo;anotaBase();
+}
+cargar();
+/* Con el juego abierto en dos ventanas, incorpora lo que haya guardado la otra. Un perfil
+   que aquí no se ha tocado toma los datos de la otra; si se ha tocado aquí, manda este. */
+function juntar(){
+  const crudo=leer(CLAVE);
+  if(!crudo||crudo===escrito)return;
+  let d=null;
+  try{d=JSON.parse(crudo);}catch(e){}
+  if(!Array.isArray(d))return;
+  escrito=crudo;
+  const fuera=borrados(),r=leePerfiles(d);
+  r.buenos.forEach(q=>{
+    const s=JSON.stringify(q),p=perfiles.find(x=>x.id===q.id);
+    if(!p)perfiles.push(q);
+    else if(s===base[q.id]||JSON.stringify(p)!==base[q.id])return;
+    else{for(const k in p)delete p[k];Object.assign(p,q);}
+    base[q.id]=s;
+  });
+  perfiles=perfiles.filter(p=>!fuera.includes(p.id));
+  r.mal.forEach(x=>{const s=JSON.stringify(x);if(!apartados.some(y=>JSON.stringify(y)===s))apartados.push(x);});
+}
+const guardar=()=>{
+  if(yo)revisaMedallas();
+  if(intocable||recuperar)return false;
+  juntar();
+  const s=JSON.stringify(perfiles.concat(apartados));
+  if(!escribir(CLAVE,s))return false;
+  escrito=s;anotaBase();
+  try{localStorage.setItem(CLAVE_ULT,String(Date.now()));}catch(e){}
+  return true;
+};
 let sonido=leer(CLAVE_SON)!=='no';
 escribir(CLAVE_SON,sonido?'si':'no');
 
@@ -1540,6 +1694,26 @@ function esCumple(f){const h=new Date(),n=nacimiento(f,h.getFullYear());return h
 const nivelAuto=p=>{const e=edad(p.fechaNacimiento).anios;return e<=6?1:e<=8?2:3;};
 const nivel=p=>p.nivelManual||nivelAuto(p);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+/* Cuándo se hizo una copia, para leerlo una persona */
+function cuando(d){
+  const dos=n=>String(n).padStart(2,'0');
+  if(Number(d.hora)>0){const x=new Date(Number(d.hora));return`${dos(x.getDate())}/${dos(x.getMonth()+1)}/${x.getFullYear()} a las ${x.getHours()}:${dos(x.getMinutes())}`;}
+  return fechaReal(d.fecha)?d.fecha.split('-').reverse().join('/'):'';
+}
+/* Primera vez que se abre una versión distinta del juego: antes de tocar nada, guarda
+   aparte lo que había, tal como estaba. */
+if(HUELLA!==leer(CLAVE_HUE)&&!recuperar){
+  let ok=true;
+  if(crudos.length){
+    const dibujos={},vieja=leeAuto('previa');
+    crudos.forEach(p=>{const o=json(CLAVE_DIB+p.id);if(o)dibujos[p.id]=o;});
+    if(vieja&&JSON.stringify(vieja.perfiles)!==JSON.stringify(crudos))guardaAuto('previa2',sinDibujos(vieja));
+    ok=guardaAuto('previa',{app:'casa-del-jardin',version:VERSION_COPIA,auto:true,fecha:iso(new Date()),hora:Date.now(),perfiles:crudos,
+      tiempo:json(CLAVE_T),sonido,dibujos,misterios:json(CLAVE_MIS)});
+  }
+  if(ok)escribir(CLAVE_HUE,HUELLA);
+}
+crudos=[];
 
 /* ---------- Sonido y voz ---------- */
 let audio=null;
@@ -1660,7 +1834,8 @@ function leeTiempo(d){
   return t;
 }
 const tiempo=leeTiempo(null);
-try{Object.assign(tiempo,leeTiempo(JSON.parse(leer(CLAVE_T)||'{}')));}catch(e){}
+function cargarT(){const crudo=leer(CLAVE_T);try{Object.assign(tiempo,leeTiempo(JSON.parse(crudo||'{}')));}catch(e){rescatar('tiempo',crudo);}}
+cargarT();
 const guardarT=()=>escribir(CLAVE_T,JSON.stringify(tiempo));
 const durac=m=>m<60?m+' min':m%60?Math.floor(m/60)+' h '+m%60+' min':plural(m/60,'hora','horas');
 const reloj=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
@@ -1808,12 +1983,40 @@ function globo(id,html){
 }
 
 /* ---------- Perfiles ---------- */
+const AVISO_SIN_GUARDAR=$('#aviso').textContent;
 function verPerfiles(){
   yo=null;
-  $('#saludo').textContent=perfiles.length?'¿Quién juega hoy?':'Un jardín para aprender, plantar, cocinar y dibujar. Crea el primer perfil para empezar.';
+  $('#saludo').textContent=recuperar?'Hay una partida guardada que no se ha podido abrir. Avisa a una persona mayor.':perfiles.length?'¿Quién juega hoy?':'Un jardín para aprender, plantar, cocinar y dibujar. Crea el primer perfil para empezar.';
   $('#lista').innerHTML=perfiles.map(p=>`<button class="perfil" data-a="entrar" data-id="${esc(p.id)}">${ic(p.avatar)}<b>${esc(p.nombre)}</b><span>${plural(edad(p.fechaNacimiento).anios,'año','años')}</span></button>`).join('')
-    +'<button class="perfil nuevo" data-a="nuevoPerfil"><i aria-hidden="true">+</i><b>Crear perfil</b></button>';
-  $('#aviso').hidden=puedeGuardar;
+    +(recuperar?`<button class="perfil nuevo" data-a="verRecuperar">${ic('subir')}<b>Recuperar</b></button>`
+      :'<button class="perfil nuevo" data-a="nuevoPerfil"><i aria-hidden="true">+</i><b>Crear perfil</b></button>');
+  $('#t-copia').textContent=perfiles.length?'Copia de seguridad (padres)':'Tengo una copia de seguridad';
+  const danado=ilegible||apartados.length>0;
+  $('#aviso').textContent=danado?'Aviso para las personas mayores: hay datos de jugadores que no se han podido leer. No se han borrado. Si tenéis una copia de seguridad, podéis restaurarla.'+(intocable?' Lo que se juegue ahora no se guardará.':'')
+    :!puedeGuardar?AVISO_SIN_GUARDAR:`Aviso para las personas mayores: la partida no estaba en su sitio y ha vuelto desde la copia automática (${repuesta}).`;
+  $('#aviso').hidden=puedeGuardar&&!danado&&!repuesta;
+}
+/* La partida entera no se entiende: aquí se decide qué hacer. Hasta entonces no se guarda nada. */
+function verRecuperar(msg){
+  abrir(`<h2>Hemos encontrado un problema al abrir tu partida</h2>
+    <p>El juego no ha podido leer los datos anteriores. No hemos borrado nada.</p>
+    <p class="error" role="status">${msg||''}</p>
+    <div class="fila"><button class="btn" data-a="reintentar">Reintentar carga</button></div>
+    <div class="fila"><button class="btn claro" data-a="puertaCopia">Restaurar desde una copia</button></div>
+    <p style="margin-top:18px;text-align:center"><button data-a="puertaNueva" style="min-height:48px;padding:8px 12px;background:none;border:0;font:inherit;color:inherit;text-decoration:underline">Empezar una partida nueva</button></p>`);
+}
+function reintentar(){
+  puedeGuardar=true;cargar();
+  if(recuperar){verRecuperar('Todavía no se puede leer. Todo sigue guardado.');return;}
+  cerrar();ir('perfiles');
+}
+function verNueva(){
+  adulto=true;
+  abrir(`<h2>¿Empezar una partida nueva?</h2>
+    <p>Los jugadores de antes no aparecerán. ${intocable?'<b>No queda espacio para apartar los datos anteriores, así que lo que se juegue ahora no se guardará.</b>':'Los datos que no se han podido leer se quedan apartados en este dispositivo.'}</p>
+    <p>Si tienes una copia de seguridad, es mejor restaurarla.</p>
+    <div class="fila"><button class="btn" data-a="puertaCopia">Restaurar desde una copia</button><button class="btn rojo" data-a="empezarNueva">Sí, empezar de cero</button></div>
+    <div class="fila"><button class="btn claro" data-a="verRecuperar">Volver</button></div>`);
 }
 let form={};
 function formulario(p){
@@ -1843,7 +2046,7 @@ function guardarPerfil(){
   }
 }
 function entrar(p){
-  conservar();
+  conservar();fotoUltima();
   yo=p;recientes=[];herr=null;fruta=null;avisado=0;ir('hub');
   if(pantalla!=='hub')return;
   if(esCumple(p.fechaNacimiento)){
@@ -3001,7 +3204,15 @@ function leeMisterios(l){
   }).filter(x=>x.s&&x.m.every(Boolean)&&x.p.every(Boolean)).slice(0,MAX_MIS);
 }
 let misterios=[];
-try{misterios=leeMisterios(JSON.parse(leer(CLAVE_MIS)||'[]'));}catch(e){}
+function cargarMis(){
+  const crudo=leer(CLAVE_MIS);
+  try{
+    const l=JSON.parse(crudo||'[]');misterios=leeMisterios(l);
+    /* Si alguno no se entiende, el original queda aparte antes de volver a guardar */
+    if(!Array.isArray(l)||l.length!==misterios.length)rescatar('misterios',crudo);
+  }catch(e){rescatar('misterios',crudo);}
+}
+cargarMis();
 const guardarMis=()=>escribir(CLAVE_MIS,JSON.stringify(misterios));
 const misMisterios=()=>misterios.filter(m=>!m.para||m.para===yo.id);
 const porResolver=()=>misMisterios().filter(m=>!m.r.includes(yo.id));
@@ -3655,8 +3866,10 @@ const libre=id=>id.startsWith('libre');
 /* Todos los dibujos de un perfil */
 function dibujosDe(id){
   if(!memoria[id]){
-    let o=null;try{o=JSON.parse(leer(CLAVE_DIB+id)||'{}');}catch(e){}
-    memoria[id]=o&&typeof o==='object'?o:{};
+    const crudo=leer(CLAVE_DIB+id);
+    let o=null;try{o=JSON.parse(crudo||'{}');}catch(e){rescatar('dibujos_'+id,crudo);}
+    if(crudo&&(!o||objeto(o)!==o)){rescatar('dibujos_'+id,crudo);o=null;}
+    memoria[id]=o||{};
   }
   return memoria[id];
 }
@@ -3666,7 +3879,7 @@ function obra(id){
   return m[id];
 }
 /* Si los dibujos no caben, la partida se sigue guardando igual */
-function guardarObras(){try{localStorage.setItem(CLAVE_DIB+yo.id,JSON.stringify(memoria[yo.id]));}catch(e){}}
+function guardarObras(){try{pon(CLAVE_DIB+yo.id,JSON.stringify(memoria[yo.id]));}catch(e){}}
 function forma(s,at){
   if(s[0]==='M')return`<path d="${s}" ${at}/>`;
   const[x,y,a,b]=s.split(' ');
@@ -3810,7 +4023,7 @@ let reto=0,destino='padres';
 function puerta(d,msg){
   destino=d;adulto=true;
   const a=rnd(12,19),b=rnd(3,6);reto=a*b;
-  abrir(`<h2>${d==='tiempo'?'Tiempo de juego':d==='copia'?'Copia de seguridad':'Zona de padres'}</h2><p>Esta parte es para personas mayores. Para entrar, resuelve esta cuenta.</p>
+  abrir(`<h2>${d==='tiempo'?'Tiempo de juego':d==='copia'?'Mi partida y copia de seguridad':'Zona de padres'}</h2><p>Esta parte es para personas mayores. Para entrar, resuelve esta cuenta.</p>
     <label class="campo">¿Cuánto es ${a} × ${b}?<input id="p-resp" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4"></label>
     <p class="error" role="alert">${msg||''}</p>
     <div class="fila"><button class="btn claro" data-a="cerrar">Volver</button><button class="btn" data-a="comprobar" id="enviar">Entrar</button></div>`);
@@ -3917,7 +4130,7 @@ function leerAudio(f){
   l.onload=()=>{
     const d=String(l.result);let guardado=true;
     if(!d.startsWith('data:audio/')){if(modal.open)verMisterios('No se ha podido leer el archivo.',false);return;}
-    try{localStorage.setItem(CLAVE_AUD,d);}catch(e){guardado=false;}
+    try{pon(CLAVE_AUD,d,true);}catch(e){guardado=false;}
     /* Si el navegador guarda lo demás, lo que falta es espacio: se conserva el sonido anterior */
     if(!guardado&&puedeGuardar){if(modal.open)verMisterios('No queda espacio para guardar ese audio. Prueba con uno más corto.',false);return;}
     audioCaso=d;
@@ -3927,16 +4140,23 @@ function leerAudio(f){
 }
 
 /* ---------- Copia de seguridad ---------- */
-const VERSION_COPIA=1;
 let pendiente=null;
 function bloqueCopia(){
-  return`<p>Guarda en un archivo los perfiles, dibujos, misterios y ajustes de todos los niños.</p>
+  const g=Number(leer(CLAVE_ULT)),no=perfiles.length?'':'disabled';
+  const l=Object.keys(AUTOS).map(n=>[n,leeAuto(n)]).filter(x=>x[1]);
+  return`${perfiles.length&&puedeGuardar?`<p class="resumen">Guardado en este dispositivo${g?': '+cuando({hora:g}):''}</p>`:''}
+    <p style="margin-top:10px">Descarga un archivo de seguridad o copia tu código para no perder el progreso. Lleva los perfiles, dibujos, misterios y ajustes de todos los niños.</p>
     <div class="copia">
-      <button class="btn" data-a="descargarCopia" ${perfiles.length?'':'disabled'}>${ic('bajar')}Descargar copia de seguridad (.json)</button>
-      <button class="btn claro" data-a="elegirCopia">${ic('subir')}Restaurar copia (.json)</button>
+      <button class="btn" data-a="descargarCopia" ${perfiles.length?'':'disabled'}>${ic('bajar')}Guardar copia (archivo)</button>
+      <button class="btn" data-a="verCodigo" ${no}>${ic('pergamino')}Guardar copia (código)</button>
+      <button class="btn claro" data-a="elegirCopia">${ic('subir')}Restaurar copia (archivo)</button>
+      <button class="btn claro" data-a="pegarCodigo">${ic('pergamino')}Restaurar copia (código)</button>
     </div>
     <input type="file" id="copia-archivo" accept=".json,application/json" aria-label="Archivo de copia de seguridad" hidden>
     <div id="copia-msg" role="status"></div>
+    ${l.length?`<h3>Copias automáticas</h3><p class="nota">El juego las hace solo, en este dispositivo.</p>
+    <ul class="contenido">${l.map(([n,d])=>`<li><span style="flex:1"><b>${AUTOS[n]}</b>${cuando(d)}: ${esc(d.perfiles.map(p=>objeto(p).nombre).join(', '))}${d.sinDibujos?'. Los dibujos no cambian':''}</span><button class="btn claro" data-a="usarAuto" data-n="${n}">Recuperar</button></li>`).join('')}</ul>`:''}
+    <p class="nota"><b>Cada dispositivo guarda su propia partida.</b> Actualizar el juego no la borra si se abre desde la misma dirección. Si la dirección cambia, o cambias de dispositivo o de navegador, lleva la partida con una copia.</p>
     <p class="nota">Haz una copia de vez en cuando y guárdala fuera del dispositivo, por ejemplo en iCloud Drive.</p>
     <p class="nota"><b>En iPhone y iPad,</b> juega desde el icono de la pantalla de inicio: Safari puede borrar la partida de una web que lleva días sin usarse. Safari y el icono guardan partidas distintas. Para pasar de uno a otro, descarga la copia y restáurala.</p>`;
 }
@@ -3989,6 +4209,57 @@ function descargarCopia(){
   }
   bajar();
 }
+/* La misma copia, en un texto para pegar en otro dispositivo. Lleva un resumen del
+   contenido para detectar un código cortado. */
+function aCodigo(s){
+  const b=new TextEncoder().encode(s);let x='';
+  for(let i=0;i<b.length;i+=8192)x+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
+  return'JARDIN1.'+huellaDe(s)+'.'+btoa(x);
+}
+function deCodigo(c){
+  const m=/^JARDIN1\.([a-z0-9]+)\.([A-Za-z0-9+/=]+)$/.exec(c.replace(/\s+/g,''));
+  if(!m)return null;
+  try{const s=new TextDecoder().decode(Uint8Array.from(atob(m[2]),x=>x.charCodeAt(0)));return huellaDe(s)===m[1]?s:null;}
+  catch(e){return null;}
+}
+const cajaCodigo=(id,at)=>`<textarea id="${id}" rows="5" ${at} autocomplete="off" autocapitalize="off" spellcheck="false" style="display:block;width:100%;margin-top:6px;padding:10px;font:16px/1.3 monospace;color:inherit;background:#fff;border:3px solid var(--madera);border-radius:14px;word-break:break-all;user-select:text;-webkit-user-select:text"></textarea>`;
+function verCodigo(){
+  adulto=true;
+  let c='';try{c=aCodigo(JSON.stringify(datosCopia()));}catch(e){mensajeCopia('No se ha podido preparar el código. Prueba con el archivo.',false);return;}
+  abrir(`<h2>Código de tu partida</h2>
+    <p>Cópialo y pégalo en un sitio seguro, por ejemplo una nota o un correo para ti. En el otro dispositivo, elige «Restaurar copia (código)».</p>
+    <label class="campo">Código${cajaCodigo('c-ver','readonly')}</label>
+    ${c.length>20000?'<p class="nota" style="margin-top:8px">Es un código largo, por los dibujos. Si alguna aplicación lo corta, usa el archivo.</p>':''}
+    <div id="copia-msg" role="status" style="margin-top:12px"></div>
+    <div class="fila"><button class="btn claro" data-a="volverCopia">Volver</button><button class="btn" data-a="copiarCodigo">Copiar código</button></div>`);
+  $('#c-ver').value=c;
+}
+function copiarCodigo(){
+  const i=$('#c-ver');if(!i)return;
+  const dice=ok=>mensajeCopia(ok?'¡Código copiado! Pégalo ahora en un sitio seguro.':'No se ha podido copiar. Selecciona el texto y cópialo a mano, o usa el archivo.',ok);
+  const otra=()=>{let ok=false;try{i.focus();i.setSelectionRange(0,i.value.length);ok=document.execCommand('copy');}catch(e){}dice(ok);};
+  try{navigator.clipboard.writeText(i.value).then(()=>dice(true),otra);}catch(e){otra();}
+}
+function pegarCodigo(){
+  adulto=true;
+  abrir(`<h2>Restaurar con un código</h2><p>Pega aquí el código completo. Antes de cambiar nada verás lo que contiene.</p>
+    <label class="campo">Código${cajaCodigo('c-pega','')}</label>
+    <div id="copia-msg" role="status" style="margin-top:12px"></div>
+    <div class="fila"><button class="btn claro" data-a="volverCopia">Cancelar</button><button class="btn" data-a="leerCodigo">Continuar</button></div>`);
+}
+function leerCodigo(){
+  const s=deCodigo($('#c-pega').value);
+  if(s===null){mensajeCopia('Ese código no es de este juego o le falta un trozo. Cópialo otra vez entero. Tu progreso sigue como estaba.',false);return;}
+  recibeCopia(s);
+}
+/* Los perfiles tal como están ahora, para poder volver a ellos */
+function fotoUltima(){
+  if(recuperar||intocable)return;
+  try{
+    juntar();
+    if(perfiles.length)guardaAuto('ultima',sinDibujos(Object.assign(datosCopia(),{auto:true,hora:Date.now()})));
+  }catch(e){}
+}
 /* Solo pasan colores de la paleta y coordenadas numéricas */
 function limpiaDibujos(o){
   const r={},col=c=>COLORES.some(x=>x[0]===c);
@@ -4018,41 +4289,41 @@ function validaCopia(d){
   if(!d.perfiles.length)return{error:'Esa copia no tiene ningún perfil. Tu progreso sigue como estaba.'};
   const ids=new Set();
   for(const p of d.perfiles){
-    if(!p||typeof p!=='object'||typeof p.nombre!=='string'||!p.nombre.trim()||!fechaReal(p.fechaNacimiento)||!ID_OK.test(p.id)||ids.has(String(p.id)))
+    if(!p||typeof p!=='object'||typeof p.nombre!=='string'||!p.nombre.trim()||!(fechaReal(p.fechaNacimiento)||d.auto&&/^\d{4}-\d\d-\d\d$/.test(p.fechaNacimiento))||!ID_OK.test(p.id)||ids.has(String(p.id)))
       return{error:'La copia está incompleta o dañada, así que no se ha cambiado nada. Prueba con otra copia.'};
     ids.add(String(p.id));
   }
   /* normaliza() completa con perfilBase() lo que falte en cada perfil */
   const ps=d.perfiles.map(normaliza),dib={},t=leeTiempo(d.tiempo),od=objeto(d.dibujos);
-  ps.forEach(p=>{dib[p.id]=limpiaDibujos(od[p.id]);});
+  ps.forEach(p=>{dib[p.id]=limpiaDibujos(d.sinDibujos?dibujosDe(p.id):od[p.id]);});
   /* Las copias antiguas no traen misterios: se conservan los que haya en el dispositivo */
   const mis=leeMisterios(Array.isArray(d.misterios)?d.misterios:misterios);
   mis.forEach(m=>{if(!ids.has(m.para))m.para='';});
-  return{perfiles:ps,dibujos:dib,misterios:mis,cfg:t.cfg,uso:t.uso,sonido:d.sonido!==false,fecha:fechaReal(d.fecha)?d.fecha:''};
+  return{perfiles:ps,dibujos:dib,misterios:mis,cfg:t.cfg,uso:t.uso,sonido:d.sonido!==false,cuando:cuando(d)};
 }
 function leerCopia(archivo){
   if(!archivo)return;
   if(archivo.size>30e6){mensajeCopia('Ese archivo es demasiado grande para ser una copia del juego. No se ha cambiado nada.',false);return;}
   const l=new FileReader();
   l.onerror=()=>mensajeCopia('No se ha podido leer el archivo. Tu progreso sigue como estaba.',false);
-  l.onload=()=>{
-    if(!modal.open)return;
-    let c;
-    try{c=validaCopia(JSON.parse(String(l.result).replace(/^\uFEFF/,'')));}
-    catch(e){c={error:'Ese archivo no se puede leer como copia del juego. Tu progreso sigue como estaba.'};}
-    if(c.error){mensajeCopia(c.error,false);return;}
-    pendiente=c;confirmarCopia();
-  };
+  l.onload=()=>{if(modal.open)recibeCopia(String(l.result));};
   l.readAsText(archivo);
+}
+function recibeCopia(s){
+  let c;
+  try{c=validaCopia(JSON.parse(s.replace(/^\uFEFF/,'')));}
+  catch(e){c={error:'Ese archivo no se puede leer como copia del juego. Tu progreso sigue como estaba.'};}
+  if(c.error){mensajeCopia(c.error,false);return;}
+  pendiente=c;confirmarCopia();
 }
 const listaPerfiles=ps=>`<ul class="contenido">${ps.map(p=>`<li>${ic(p.avatar)}<span><b>${esc(p.nombre)}</b>${plural(edad(p.fechaNacimiento).anios,'año','años')}, ${plural(p.estrellas,'estrella','estrellas')}, ${plural(p.semillas,'semilla','semillas')}</span></li>`).join('')}</ul>`;
 function confirmarCopia(){
   adulto=true;
   const c=pendiente;
-  abrir(`<h2>¿Restaurar esta copia?</h2>
-    <p>${c.fecha?`Es del ${c.fecha.split('-').reverse().join('/')} y contiene:`:'Contiene:'}</p>
+  abrir(`<h2>${perfiles.length?'¿Reemplazar la partida actual?':'¿Restaurar esta copia?'}</h2>
+    <p>${c.cuando?`Se cargará la partida del ${c.cuando}, que contiene:`:'Contiene:'}</p>
     ${listaPerfiles(c.perfiles)}
-    ${perfiles.length?`<p>Sustituirá <b>todo</b> lo que hay ahora en este dispositivo: ${perfiles.map(p=>esc(p.nombre)).join(', ')}. No se puede deshacer.</p>
+    ${perfiles.length?`<p>Sustituirá <b>todo</b> lo que hay ahora en este dispositivo: ${perfiles.map(p=>esc(p.nombre)).join(', ')}. El juego intentará dejar una copia automática de lo de ahora, pero lo más seguro es descargarla antes.</p>
     <div class="fila"><button class="btn claro" data-a="descargarCopia">${ic('bajar')}Descargar antes lo que hay ahora</button></div>`:''}
     <div id="copia-msg" role="status" style="margin-top:14px"></div>
     <div class="fila"><button class="btn claro" data-a="volverCopia">Cancelar</button><button class="btn" data-a="restaurarCopia">Sí, restaurar</button></div>`);
@@ -4066,11 +4337,11 @@ function volcar(c){
     const texto=JSON.stringify(c.perfiles);
     /* El audio de los expedientes no va en la copia: se queda el del dispositivo */
     antes.forEach(([k])=>{if(k!==CLAVE_AUD)localStorage.removeItem(k);});
-    localStorage.setItem(CLAVE,texto);
-    localStorage.setItem(CLAVE_T,JSON.stringify({cfg:c.cfg,uso:c.uso,permiso:tiempo.permiso}));
-    localStorage.setItem(CLAVE_SON,c.sonido?'si':'no');
-    localStorage.setItem(CLAVE_MIS,JSON.stringify(c.misterios));
-    for(const id in c.dibujos)localStorage.setItem(CLAVE_DIB+id,JSON.stringify(c.dibujos[id]));
+    pon(CLAVE,texto);
+    pon(CLAVE_T,JSON.stringify({cfg:c.cfg,uso:c.uso,permiso:tiempo.permiso}));
+    pon(CLAVE_SON,c.sonido?'si':'no');
+    pon(CLAVE_MIS,JSON.stringify(c.misterios));
+    for(const id in c.dibujos)pon(CLAVE_DIB+id,JSON.stringify(c.dibujos[id]));
     if(localStorage.getItem(CLAVE)!==texto)throw new Error('No se ha guardado');
     return'ok';
   }catch(e){
@@ -4083,6 +4354,9 @@ function volcar(c){
 }
 function restaurarCopia(){
   const c=pendiente;if(!c)return;
+  if(apartados.length)rescatar('perfiles',JSON.stringify(apartados));
+  const antes=perfiles.map(p=>p.id),son2=c.perfiles.map(p=>p.id);
+  if(perfiles.length&&!intocable)guardaAuto('restaurar',Object.assign(datosCopia(),{auto:true,hora:Date.now()}));
   const r=volcar(c);
   if(r==='lleno'){
     volverCopia();
@@ -4090,8 +4364,13 @@ function restaurarCopia(){
     return;
   }
   pendiente=null;vivo=null;pila=[];avisado=0;
-  if(r==='ok'){puedeGuardar=true;conservar();}
+  if(r==='ok'){puedeGuardar=true;apartados=[];ilegible=intocable=recuperar=false;repuesta='';conservar();}
   perfiles=c.perfiles;
+  if(r==='ok'){
+    escrito=leer(CLAVE);anotaBase();
+    apuntaBorrados(antes.filter(x=>!son2.includes(x)),son2);
+    try{localStorage.setItem(CLAVE_ULT,String(Date.now()));}catch(e){}
+  }
   for(const k in memoria)delete memoria[k];
   Object.assign(memoria,c.dibujos);
   tiempo.cfg=c.cfg;tiempo.uso=c.uso;sonido=c.sonido;misterios=c.misterios;
@@ -4185,11 +4464,15 @@ const A={
   puertaDescanso:()=>puerta('descanso'),
   comprobar:()=>{
     const v=$('#p-resp').value.trim();
-    if(v!==''&&Number(v)===reto)({padres:verPadres,tiempo:()=>verTiempo(),copia:verCopia,descanso:verPermiso,perfil:()=>formulario(null)})[destino]();
+    if(v!==''&&Number(v)===reto)({padres:verPadres,tiempo:()=>verTiempo(),copia:verCopia,descanso:verPermiso,perfil:()=>formulario(null),nueva:verNueva})[destino]();
     else puerta(destino,'Ese no es el resultado. Aquí tienes otra cuenta.');
   },
   padres:()=>verPadres(),
   descargarCopia:()=>descargarCopia(),
+  verCodigo:()=>verCodigo(),copiarCodigo:()=>copiarCodigo(),pegarCodigo:()=>pegarCodigo(),leerCodigo:()=>leerCodigo(),
+  usarAuto:b=>{const d=leeAuto(b.dataset.n);if(d)recibeCopia(JSON.stringify(d));},
+  verRecuperar:()=>{adulto=false;verRecuperar();},reintentar:()=>reintentar(),puertaNueva:()=>puerta('nueva'),
+  empezarNueva:()=>{recuperar=false;cerrar();ir('perfiles');formulario(null);},
   elegirCopia:()=>$('#copia-archivo').click(),
   volverCopia:()=>volverCopia(),
   restaurarCopia:()=>restaurarCopia(),
@@ -4210,6 +4493,7 @@ const A={
   pedirBorrar:()=>abrir(`<h2>¿Eliminar el perfil de ${esc(yo.nombre)}?</h2><p>Se borrarán su progreso, su cosecha, sus dibujos y sus pegatinas. No se puede deshacer.</p>
     <div class="fila"><button class="btn claro" data-a="padres">No, conservarlo</button><button class="btn rojo" data-a="borrar">Sí, eliminar</button></div>`),
   borrar:()=>{
+    olvida(yo.id);
     perfiles=perfiles.filter(x=>x!==yo);delete memoria[yo.id];delete tiempo.uso[yo.id];
     misterios=misterios.filter(m=>m.para!==yo.id);guardarMis();
     try{localStorage.removeItem(CLAVE_DIB+yo.id);}catch(e){}
@@ -4401,7 +4685,24 @@ modal.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=$('#enviar');if(b){e.preventDefault();b.click();}}
 });
 
+/* Otra ventana con el juego abierto ha guardado algo */
+function alDia(){
+  if(recuperar)cargar();else juntar();
+  if(yo&&!perfiles.includes(yo)){cerrar();ir('perfiles');}
+  else if(pantalla==='perfiles'&&!modal.open)verPerfiles();
+}
+addEventListener('storage',e=>{
+  const k=e.key;
+  if(k===CLAVE||k===CLAVE_BOR)alDia();
+  else if(k===CLAVE_T)cargarT();
+  else if(k===CLAVE_MIS)cargarMis();
+  else if(k&&k.startsWith(CLAVE_DIB)){const id=k.slice(CLAVE_DIB.length);if(!(yo&&yo.id===id&&hoja))delete memoria[id];}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)fotoUltima();else alDia();});
+addEventListener('pagehide',fotoUltima);
+
 ir('perfiles');
+if(recuperar&&pantalla==='perfiles')verRecuperar();
 window.juegoListo=true;
 })();
 </script>
