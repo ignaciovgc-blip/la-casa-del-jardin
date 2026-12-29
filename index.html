@@ -357,6 +357,13 @@ dialog .campo{margin-top:14px;font-weight:800}
 .album .falta .ic{filter:grayscale(1);opacity:.2}
 #confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 
+/* Móviles muy estrechos: que quepan las palabras de ocho letras */
+@media (max-width:359px){.ops:not(.grande):not(.largo):not(.dos) .op{font-size:.95rem;padding-left:2px;padding-right:2px}}
+/* Etiqueta de dificultad en preguntas y canciones */
+.dureza{display:inline-flex;align-items:center;gap:6px;align-self:center;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:800;line-height:1.3}
+.dureza i{font-style:normal;letter-spacing:1px}
+.dureza.s1{background:#F2C14E;color:#2F3B2C}
+.dureza.s2{background:#A8432B;color:#fff}
 /* Copia de seguridad */
 .copia{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:12px 0 14px}
 .copia .btn{min-height:68px;line-height:1.2}
@@ -1406,6 +1413,8 @@ const RECETAS={
   brownie:{n:'Brownie',el:'el brownie',del:'del brownie',fin:'¡Brownie terminado!',ole:'¡Qué brownie tan rico',cremas:['vainilla','rosa','choco'],base:{huevo:2,leche:1,miel:1}}
 };
 const VIDAS=3,CADA_PREMIO=5;
+/* Cuántas preguntas recuerda cada perfil por materia y nivel */
+const MAX_VISTAS=150;
 /* Canciones propias: cuántas por niño y cuántas notas tiene cada una */
 const MAX_CAN=6,MIN_NOTAS=4,MAX_NOTAS=12;
 const INSTR={piano:'Piano',violin:'Violín',flauta:'Flauta',tambor:'Tambor'};
@@ -1429,8 +1438,25 @@ const MELODIAS={
   abejas:{n:'La marcha de las abejas',i:'abeja',r:[1,1,2,1,1,2],f:[[0,0,1,2,2,3],[4,4,3,2,2,1],[0,1,2,3,1,0]]},
   luna:{n:'Buenas noches, luna',i:'luna',r:[2,1,1,2,1,2],f:[[2,0,1,3,2,1],[4,3,4,2,1,2],[3,2,1,0,1,0]]},
   gallinas:{n:'El baile de las gallinas',i:'gallina',r:[1,1,1,1,1,2],f:[[0,2,0,2,3,3],[1,3,1,3,4,4],[3,4,2,3,1,0]]},
-  sol:{n:'Sale el sol',i:'sol',r:[1,1,1,1,2,2],f:[[0,1,2,3,4,3],[4,2,3,1,2,0],[0,2,4,3,1,0]]}
+  sol:{n:'Sale el sol',i:'sol',r:[1,1,1,1,2,2],f:[[0,1,2,3,4,3],[4,2,3,1,2,0],[0,2,4,3,1,0]]},
+  /* Canciones difíciles, cuatro por nivel. l: nivel; d: estrellas de dificultad; ms: velocidad.
+     Se tocan enteras y no cuentan para completar la colección ni para las medallas de siempre. */
+  burbujas:{n:'Burbujas del pez',i:'pez',l:1,d:2,ms:620,r:[1,1,1,2],f:[[0,1,2],[2,1,0,0],[0,2,4,2]]},
+  saltarin:{n:'El conejo saltarín',i:'conejo',l:1,d:2,ms:590,r:[1,1,1,1,2],f:[[0,2,0,2],[3,1,3,1],[0,2,3,2,0]]},
+  barquito:{n:'El barquito valiente',i:'barco',l:1,d:3,ms:560,r:[1,1,1,1,2],f:[[0,3,2,1],[1,4,3,2,1],[3,0,3,1,0]]},
+  fugaz:{n:'La estrella fugaz',i:'estrella',l:1,d:3,ms:530,r:[1,1,1,1,1,2],f:[[4,3,1,2,0],[0,4,1,3,2],[4,2,3,1,2,0]]},
+  cabra:{n:'La cabra montañera',i:'cabra',l:2,d:2,ms:500,r:[1,1,1,1,1,2],f:[[0,2,1,3,2],[4,2,3,1,0],[0,3,1,4,2,3]]},
+  bailarin:{n:'El león bailarín',i:'leon',l:2,d:2,ms:480,r:[1,1,.5,.5,1,2],f:[[0,3,4,3,0],[4,1,2,1,4,3],[0,4,3,1,2,0]]},
+  patines:{n:'Pingüinos con patines',i:'pinguino',l:2,d:3,ms:460,r:[1,.5,.5,1,1,1,2],f:[[4,3,4,1,2,0],[0,2,1,3,2,4],[4,0,3,1,2,1,0]]},
+  corona:{n:'La marcha de la corona',i:'corona',l:2,d:3,ms:440,r:[1,.5,.5,1,.5,.5,1,2],f:[[0,0,3,2,4,3],[1,4,2,3,0,2,1],[3,4,1,3,0,2,1,0]]},
+  tejado:{n:'Gatos en el tejado',i:'gato',l:3,d:2,ms:430,r:[1,.5,.5,1,1,1,2],f:[[0,2,4,1,3,2],[4,1,3,0,2,1,3],[3,0,4,2,1,3,0]]},
+  detective:{n:'El detective misterioso',i:'lupa',l:3,d:2,ms:410,r:[1,1,.5,.5,1,1,1,2],f:[[2,0,3,1,4,2,0],[1,3,0,4,2,3,1],[4,0,2,1,3,0,4,1]]},
+  travieso:{n:'El violín travieso',i:'violin',l:3,d:3,ms:380,r:[.5,.5,1,.5,.5,1,1,1,2],f:[[0,3,1,4,2,0,3],[4,2,0,3,1,4,0,2],[1,4,0,3,2,4,1,3,0]]},
+  granfinal:{n:'El gran final',i:'partitura',l:3,d:3,ms:350,r:[1,.5,.5,1,.5,.5,1,1,1,2],f:[[0,4,1,3,0,2,4,1],[3,0,2,4,1,3,0,4,2],[4,1,3,0,4,2,0,3,1,0]]}
 };
+/* Las seis melodías de siempre. La colección y las medallas se miden solo con ellas. */
+const BASICAS=Object.keys(MELODIAS).filter(k=>!MELODIAS[k].l);
+const basicasDe=p=>BASICAS.filter(k=>p.melodias[k]).length;
 /* Medallas: clave, nombre, qué hay que hacer, dibujo, meta y cómo se mide */
 const sumaDe=o=>Object.values(o).reduce((s,n)=>s+n,0);
 const retosDe=p=>Object.values(p.historial).reduce((s,h)=>s+h.hechos,0);
@@ -1444,9 +1470,9 @@ const MEDALLAS=[
   ['ciencias','Explorador del mundo','25 retos de Ciencias','arbol',25,p=>p.historial.ciencias.hechos],
   ['palabras','Fábrica en marcha','25 retos de la Fábrica de palabras','letras',25,p=>p.historial.palabras.hechos],
   ['melodia','Oído musical','Desbloquea una melodía','nota',1,p=>Object.keys(p.melodias).length],
-  ['melodias','Toda la orquesta','Desbloquea todas las melodías','nota',Object.keys(MELODIAS).length,p=>Object.keys(p.melodias).length],
+  ['melodias','Toda la orquesta','Desbloquea las 6 melodías del jardín','nota',BASICAS.length,basicasDe],
   ['cancion','Canción propia','Compón tu primera canción','micro',1,p=>p.logros.canciones],
-  ['maestro','Maestro compositor','Todas las melodías y una canción tuya','partitura',Object.keys(MELODIAS).length+1,p=>Object.keys(p.melodias).length+Math.min(1,p.logros.canciones)],
+  ['maestro','Maestro compositor','Las 6 melodías del jardín y una canción tuya','partitura',BASICAS.length+1,p=>basicasDe(p)+Math.min(1,p.logros.canciones)],
   ['fiesta','Alma de la fiesta','Celebra 5 fiestas en el jardín','fiesta',5,p=>p.logros.fiestas],
   ['racha','Cinco seguidas','Acierta 5 seguidos','corazon',1,p=>p.logros.rachas],
   ['racha10','Imparable','Consigue 10 rachas de 5','corazon',10,p=>p.logros.rachas],
@@ -1519,6 +1545,8 @@ function perfilBase(){
     melodias:{},melodia:'',calla:false,
     /* canciones propias: {id, n: nombre, s: notas, con -1 para los silencios} */
     canciones:[],
+    /* vistas: por materia y nivel, resumen de las preguntas que ya han salido, de más antigua a más reciente */
+    vistas:{},
     instr:['piano'],
     /* record: segundos del caso más rápido; 0 si todavía no hay */
     logros:{cosechas:0,cuidados:0,quesos:0,rachas:0,escapes:0,casos:0,record:0,canciones:0,fiestas:0}};
@@ -1566,6 +1594,9 @@ function normaliza(p){
   if(!q.canciones.some(c=>c.id===q.melodia)&&(!mk.includes(q.melodia)||!q.melodias[q.melodia]))
     q.melodia=Object.keys(q.melodias)[0]||(q.canciones[0]||{}).id||'';
   q.calla=!!q.calla;
+  /* Las partidas anteriores no traen «vistas»: empiezan vacías */
+  const vi=objeto(p.vistas);q.vistas={};
+  for(const k in vi)if(/^[a-z]+[123]$/.test(k)&&typeof vi[k]==='string')q.vistas[k]=vi[k].split(' ').filter(x=>/^[a-z0-9]{1,8}$/.test(x)).slice(-MAX_VISTAS).join(' ');
   q.instr=Array.isArray(p.instr)?Object.keys(INSTR).filter(k=>p.instr.includes(k)):['piano'];
   /* Una pegatina o un dibujo con cero es como si no estuviera */
   ['pegatinas','laminas'].forEach(k=>{for(const x in q[k])if(!q[k][x])delete q[k][x];});
@@ -2047,7 +2078,7 @@ function guardarPerfil(){
 }
 function entrar(p){
   conservar();fotoUltima();
-  yo=p;recientes=[];herr=null;fruta=null;avisado=0;ir('hub');
+  yo=p;herr=null;fruta=null;avisado=0;ir('hub');
   if(pantalla!=='hub')return;
   if(esCumple(p.fechaNacimiento)){
     const anio=new Date().getFullYear(),regalo=p.regaloAnio!==anio,e=edad(p.fechaNacimiento).anios;
@@ -2592,14 +2623,500 @@ const GEN={
       cajas(CAJACAMPO,'cc','¿A qué tema pertenece?',3,(a,b)=>`Imagina dónde oirías esa palabra: hablando de ${a.toLowerCase()} o de ${b.toLowerCase()}.`),cruci(3),
       dicho(DICHO3,'d3','Completa el refrán'),dicho(HECHAS,'fh','¿Qué significa esta frase hecha?',1)]}
 };
-let materia=null,ej=null,recientes=[];
+/* ---------- Preguntas escritas a mano ----------
+   Cada línea: contexto (opcional)#pregunta|respuesta|otra|otra|pista. Con * delante, las
+   respuestas son dibujos. En cada nivel hay tres grupos separados por una línea con ---:
+   15 normales, 5 difíciles y 5 muy difíciles. Se pueden añadir más líneas sin tocar nada más.
+   El juego recuerda cada pregunta por su texto: al corregir una, cuenta como nueva. */
+const PREGUNTAS={
+mates:{1:`
+Hay 3 patos y llega 1 más.#¿Cuántos patos hay?|4|3|5|Empieza en 3 y cuenta uno más.
+Tienes 5 globos y se escapan 2.#¿Cuántos te quedan?|3|2|4|Levanta 5 dedos y baja 2.
+¿Cuántas patas tiene un gato?|4|2|6|Dos delante y dos detrás.
+¿Cuántas ruedas tiene una bici?|2|3|4|Una delante y otra detrás.
+Cuenta: 4, 5, 6...#¿Qué número viene ahora?|7|8|5|Di los números en voz alta desde el 1.
+Cuenta hacia atrás: 5, 4, 3...#¿Qué número viene ahora?|2|6|1|Como en un cohete antes de despegar.
+Ana tiene 2 peras y Leo tiene 2 peras.#¿Cuántas peras tienen entre los dos?|4|2|3|Pon 2 dedos en cada mano y cuéntalos todos.
+¿Qué número está entre el 6 y el 8?|7|5|9|Cuenta despacio: 6... 8.
+¿Qué forma tiene una rueda?|Círculo|Cuadrado|Triángulo|Es redonda y no tiene puntas.
+¿Cuántos lados tiene un triángulo?|3|4|5|Tiene los mismos lados que puntas.
+Hay 6 fresas y te comes 1.#¿Cuántas quedan?|5|6|7|Queda una menos que antes.
+¿Cuántos ojos tienen dos niños juntos?|4|2|3|Cada niño tiene 2.
+Una mesa tiene 4 patas. Se rompe 1.#¿Cuántas quedan sanas?|3|4|5|Quita una a las cuatro.
+¿Cuál de estos números es el más pequeño?|2|5|9|Es el que dices antes al contar.
+En un nido hay 3 huevos y en otro hay 3.#¿Cuántos huevos hay en total?|6|5|3|Cuenta 3 y sigue contando 3 más.
+---
+Hay 4 niños y 3 sillas.#¿Cuántos niños se quedan de pie?|1|2|3|Sienta a un niño en cada silla.
+Cuenta de dos en dos: 2, 4, 6...#¿Qué número viene ahora?|8|7|10|Salta uno: 6, siete no, ...
+Tienes 10 galletas y das 4.#¿Cuántas te quedan?|6|5|7|Levanta los 10 dedos y baja 4.
+En el autobús van 5. Suben 2 y luego sube 1.#¿Cuántos van ahora?|8|7|6|Primero 5 y 2. Después, uno más.
+Sara tiene 7 cromos. Hugo tiene 2 menos.#¿Cuántos tiene Hugo?|5|9|6|Empieza en 7 y cuenta 2 hacia atrás.
+---
+Hay 8 pájaros. Se van 3 y vuelve 1.#¿Cuántos hay ahora?|6|5|7|Hazlo en dos pasos: primero quita 3 y luego suma 1.
+Repartes 6 caramelos entre 2 niños por igual.#¿Cuántos recibe cada uno?|3|2|4|Da uno a cada uno hasta que no queden.
+Pienso un número. Le sumo 3 y da 7.#¿Qué número he pensado?|4|10|3|Empieza en 7 y quita 3.
+¿Cuántas patas tienen 2 perros y 1 gallina juntos?|10|8|6|Cada perro tiene 4 y la gallina 2.
+Cuenta de cinco en cinco: 5, 10, 15...#¿Qué número viene ahora?|20|16|25|Suma los dedos de otra mano.
+`,2:`
+¿Cuántos minutos tiene media hora?|30|15|50|Una hora entera tiene 60.
+¿Cuántas unidades hay en 4 decenas?|40|4|14|Cada decena son 10 unidades.
+¿Qué número tiene 3 decenas y 7 unidades?|37|73|10|Las decenas se escriben primero.
+¿Cuánto es 25 + 25?|50|40|55|Suma 20 y 20, y después 5 y 5.
+Una caja tiene 6 huevos.#¿Cuántos huevos hay en 2 cajas?|12|8|14|Es el doble de 6.
+¿Cuántos días hay en 2 semanas?|14|12|10|Una semana tiene 7 días.
+Un cuento cuesta 8 euros y pagas con 10.#¿Cuántos euros te devuelven?|2|3|18|¿Cuánto falta para llegar de 8 a 10?
+¿Qué número va justo después del 59?|60|58|69|Al pasar del 9 cambia la decena.
+¿Cuál de estos números es par?|18|17|21|Los pares acaban en 0, 2, 4, 6 u 8.
+¿Cuántos lados tiene un pentágono?|5|6|4|Tantos como dedos en una mano.
+¿Cuánto es 100 − 10?|90|80|99|Quita una decena a diez decenas.
+Hay 5 jarrones con 3 flores cada uno.#¿Cuántas flores hay?|15|8|12|Cuenta de 3 en 3, cinco veces.
+¿Cuál es el número más grande?|81|79|18|Mira primero las decenas.
+¿Cuántos centímetros tiene un metro?|100|10|1000|«Centi» viene de cien.
+Son las 4 y la película dura 2 horas.#¿A qué hora termina?|A las 6|A las 5|A las 8|Avanza dos horas en el reloj.
+---
+Vera tiene 24 cromos. Regala 6 y le dan 10.#¿Cuántos tiene ahora?|28|18|30|Primero resta 6. Después suma 10.
+¿Qué número multiplicado por 5 da 35?|7|6|8|Cuenta de 5 en 5 hasta 35.
+Repartes 18 lápices en 3 botes iguales.#¿Cuántos hay en cada bote?|6|5|9|Busca qué número por 3 da 18.
+¿Cuánto es 47 + 38?|85|75|86|7 y 8 son 15: te llevas una decena.
+Un helado cuesta 2 euros.#¿Cuántos helados compras con 14 euros?|7|12|6|Es la mitad de 14.
+---
+Leo tiene 15 canicas y Ana tiene el doble.#¿Cuántas tienen entre los dos?|45|30|35|Primero averigua las de Ana. Luego suma las de Leo.
+En una granja hay 3 vacas y 4 gallinas.#¿Cuántas patas hay en total?|20|14|28|Cada vaca tiene 4 patas y cada gallina 2.
+Pienso un número, le quito 9 y da 16.#¿Qué número he pensado?|25|7|24|Haz el camino al revés: suma.
+Compras 3 zumos de 4 euros y pagas con 20.#¿Cuántos euros te devuelven?|8|12|16|Primero calcula cuánto cuestan los tres.
+El tren sale a las 5 y media y tarda 45 minutos.#¿A qué hora llega?|6:15|6:00|5:45|A los 30 minutos son las 6. Faltan 15 más.
+`,3:`
+¿Cuánto es 7 × 8?|56|54|63|7 × 7 son 49. Suma otro 7.
+¿Cuánto es 250 + 150?|400|300|450|50 y 50 forman otra centena.
+¿Cuántos gramos tiene un kilo?|1000|100|500|«Kilo» significa mil.
+¿Cuál es la mitad de 90?|45|40|50|La mitad de 80 es 40 y la de 10 es 5.
+¿Cuánto es 1000 − 300?|700|600|970|Son diez centenas menos tres.
+¿Cuántos minutos hay en 2 horas?|120|100|90|Cada hora tiene 60.
+¿Cuál es el triple de 15?|45|30|60|Suma 15 tres veces.
+¿Cuánto es 36 × 10?|360|46|3600|Al multiplicar por 10, cada cifra pasa a la columna siguiente.
+¿Qué cifra ocupa las centenas en 4372?|3|4|7|Cuenta desde la derecha: unidades, decenas, centenas.
+¿Cuántos grados mide un ángulo recto?|90|45|180|Es el de la esquina de un cuaderno.
+Un libro tiene 120 páginas y has leído 85.#¿Cuántas te faltan?|35|45|25|De 85 a 100 van 15. Sigue hasta 120.
+¿Qué número es mayor?|0,9|0,45|0,5|Compara primero las décimas.
+¿Cuánto es un cuarto de 40?|10|20|8|Reparte 40 en cuatro partes iguales.
+Cada equipo tiene 6 niños y hay 9 equipos.#¿Cuántos niños hay?|54|45|15|Multiplica 6 × 9.
+¿Cuántos lados tiene un hexágono?|6|5|8|Como las celdas de una colmena.
+---
+¿Cuánto es 3 + 4 × 2?|11|14|9|La multiplicación se hace antes que la suma.
+Un cuadrado tiene 7 cm de lado.#¿Cuánto mide su perímetro?|28 cm|49 cm|14 cm|Suma los cuatro lados.
+¿Cuánto son dos tercios de 18?|12|6|9|Divide 18 entre 3 y coge dos partes.
+Cuatro entradas iguales cuestan 34 euros.#¿Cuánto cuesta cada una?|8,50 €|8,40 €|9 €|Haz la mitad de 34 y otra vez la mitad.
+Repartes 50 cromos entre 8 niños por igual.#¿Cuántos sobran?|2|6|4|Busca en la tabla del 8 el número más cercano a 50 sin pasarte.
+---
+Un rectángulo tiene 24 m² de área y 6 m de largo.#¿Cuánto mide su perímetro?|20 m|24 m|10 m|Primero halla el ancho: 6 por algo da 24.
+Un abrigo de 80 euros tiene un 25 % de descuento.#¿Cuánto pagas?|60 €|55 €|20 €|El 25 % es la cuarta parte. Réstala.
+Pienso un número. Lo multiplico por 4, le quito 7 y da 29.#¿Qué número he pensado?|9|8|36|Ve al revés: suma 7 y divide entre 4.
+¿Cuánto es 1/2 + 1/4?|3/4|2/6|1/6|Un medio es lo mismo que dos cuartos.
+Tres grifos iguales llenan una piscina en 6 horas.#¿Cuánto tardan seis grifos?|3 horas|12 horas|6 horas|Con el doble de grifos se tarda la mitad.
+`},
+lengua:{1:`
+¿Qué palabra empieza por «M»?|Mesa|Sol|Gato|Junta los labios: mmm.
+¿Con qué letra acaba «sol»?|L|S|O|Di la palabra y estira el final.
+¿Qué palabra es más larga?|Mariposa|Pan|Mesa|Da una palmada por cada trocito.
+¿Cuál es una vocal?|A|M|S|Las vocales son a, e, i, o, u.
+¿Cuál es el contrario de «grande»?|Pequeño|Gordo|Alto|Así es una hormiga.
+¿Cuál es el contrario de «arriba»?|Abajo|Dentro|Cerca|Es donde está el suelo.
+¿Cómo se llama la cría del gato?|Gatito|Perrito|Pollito|Empieza igual que «gato».
+¿Qué palabra es un color?|Rojo|Mesa|Correr|Así es un tomate.
+¿Qué palabra es un animal?|Oso|Silla|Azul|Le gusta mucho la miel.
+Hay un gato. Llegan más y ahora hay muchos...#¿Cómo sigue?|Gatos|Gata|Gatito|Cuando hay muchos, la palabra acaba en s.
+¿Qué dices cuando te dan un regalo?|Gracias|Adiós|Perdón|Es una palabra muy amable.
+¿Qué rima con «ratón»?|Botón|Mesa|Luna|Las dos acaban en «ton».
+¿Qué palabra empieza igual que «pato»?|Pala|Lobo|Nube|Las dos empiezan por «pa».
+¿Con qué letra empieza «uva»?|U|O|V|Pon los labios como para silbar.
+¿Qué palabra sale si juntas «so» y «pa»?|Sopa|Sapo|Copa|Se come con cuchara.
+---
+¿Qué palabra tiene tres sílabas?|Pelota|Casa|Sol|Da palmadas: tienen que ser tres.
+La niña come pan.#¿Qué come la niña?|Pan|Queso|Uvas|Lee la frase otra vez, hasta el final.
+¿Qué palabra lleva la letra «R»?|Perro|Gato|Luna|Busca el sonido de un motor: rrr.
+¿Qué palabra acaba en «O»?|Mono|Rana|Nube|Di cada palabra y estira el final.
+Cambia la «P» de «pato» por una «G».#¿Qué palabra sale?|Gato|Rato|Pata|Es un animal que dice «miau».
+---
+¿Qué palabra se lee igual al derecho y al revés?|Oso|Ola|Sol|Empieza y acaba con la misma letra.
+«perro el ladra» está desordenado.#¿Cómo se dice bien?|El perro ladra|Ladra perro el|El ladra perro|Primero di quién y después qué hace.
+Quita la primera sílaba de «zapato».#¿Qué queda?|Pato|Zapa|Gato|Tapa «za» con el dedo y lee.
+Leo tiene sueño y se va a la cama.#¿Qué va a hacer Leo?|Dormir|Comer|Nadar|¿Qué haces tú cuando tienes sueño?
+¿Qué palabra tiene más sílabas?|Elefante|Zapato|Tigre|Cuenta las palmadas de cada una.
+`,2:`
+¿Cuál es el femenino de «gallo»?|Gallina|Galla|Gallita|Pone huevos.
+¿Cuál es el femenino de «actor»?|Actriz|Actora|Actoresa|Acaba igual que «emperatriz».
+¿Qué signo va al final de una pregunta?|?|!|.|Tiene forma de gancho con un punto.
+¿Cuál es un nombre propio?|Marta|Niña|Hermana|Se escribe siempre con mayúscula.
+¿Qué palabra va delante de «manos»?|Las|Los|El|Se dice «la mano».
+¿Cómo se llama un grupo de ovejas?|Rebaño|Bandada|Enjambre|Lo cuida un pastor.
+¿Cuántas sílabas tiene «mariposa»?|4|3|5|Da palmadas: ma-ri...
+¿Qué palabra nombra algo pequeñito?|Casita|Casona|Casa|Acaba en «ita».
+Piensa en el orden del abecedario.#¿Qué palabra va primero?|Abeja|Burro|Casa|Mira solo la primera letra.
+Mañana ___ al parque.#¿Qué palabra falta?|iré|fui|iba|Todavía no ha pasado.
+¿Cuál es la última letra del abecedario?|Z|Y|X|Con ella empieza «zapato».
+¿Qué palabra es una acción?|Saltar|Cuerda|Alto|Es algo que se hace.
+¿Qué palabra nombra más de uno?|Árboles|Árbol|Arbolito|Busca la que acaba en s.
+¿Cuál es el contrario de «dentro»?|Fuera|Encima|Cerca|Es donde estás al salir de casa.
+¿Cómo empieza una carta a un amigo?|Querido Leo:|Fin|Hasta luego|Primero se saluda.
+---
+¿Cuál está bien escrita?|Zanahoria|Zanaoria|Sanahoria|Lleva una letra que no suena.
+¿En qué palabra la «g» suena como en «gato»?|Guiso|Girar|Gemelo|Di las tres en voz alta.
+¿Qué palabra es de la familia de «mar»?|Marinero|Martillo|Mariposa|Trabaja en un barco.
+Ana salió sin paraguas y llegó empapada.#¿Qué tiempo hacía?|Llovía|Hacía sol|Hacía calor|¿Para qué sirve un paraguas?
+¿Cómo se separa en sílabas «tractor»?|trac-tor|tra-ctor|tract-or|Di la palabra dando dos palmadas.
+---
+Es una fruta y también una parte de la camisa.#¿Qué palabra es?|Manga|Botón|Pera|En la camisa cubre el brazo.
+Piensa en el orden del abecedario.#¿Qué palabra va en medio?|Camello|Caballo|Casa|Todas empiezan por «ca»: mira la tercera letra.
+El perro de mi tía ladra mucho.#¿Quién ladra?|El perro|La tía|Los dos|«De mi tía» solo dice de quién es.
+¿Qué pregunta está bien escrita?|¿Vienes hoy?|Vienes hoy?|¿vienes hoy|Lleva un signo delante y otro detrás.
+¿Cuál es el plural de «el pez veloz»?|los peces veloces|los pezes velozes|los peces veloz|Cambian las tres palabras, y la z pasa a c.
+`,3:`
+La niña canta bien.#¿Cuál es el verbo?|canta|niña|bien|Es la palabra que dice qué hace.
+¿En qué tiempo está «jugaré»?|Futuro|Pasado|Presente|Todavía no ha ocurrido.
+¿En qué tiempo está «comieron»?|Pasado|Futuro|Presente|Ya ocurrió.
+¿Qué palabra es un adverbio?|Rápidamente|Bonito|Carrera|Dice cómo se hace algo.
+¿Cuál es el infinitivo de «durmió»?|Dormir|Durmir|Dormido|Es el nombre de la acción y acaba en «ir».
+¿Qué palabra significa lo mismo que «iniciar»?|Empezar|Acabar|Parar|Es lo que haces al principio.
+¿Cómo se llama quien escribe poemas?|Poeta|Novelista|Cartero|Se parece mucho a «poema».
+¿Cuál es el contrario de «posible»?|Imposible|Inposible|Desposible|Delante de p se escribe m.
+¿Qué palabra es un pronombre?|Ella|Mesa|Verde|Sirve para no repetir el nombre de alguien.
+Mis primos viven lejos.#¿Cuál es el sujeto?|Mis primos|Viven|Lejos|Pregunta: ¿quiénes viven lejos?
+¿Qué palabra está bien escrita?|Lámpara|Lampára|Lampará|La voz sube en la primera sílaba.
+¿Cómo se llama un grupo de peces?|Banco|Rebaño|Manada|También sirve para sentarse en el parque.
+¿Cuál está bien dicha?|El agua fría|El agua frío|La agua fría|«Agua» es femenina, aunque lleve «el».
+¿Qué signo separa los elementos de una lista?|La coma|El punto|La tilde|Es una pausa corta.
+¿Qué palabra viene de «flor»?|Florero|Flotar|Folio|Dentro se pone un ramo.
+---
+¿Qué frase está en futuro?|Saldremos pronto|Salimos pronto|Salíamos pronto|Es algo que aún no se ha hecho.
+Están escritas sin tildes.#¿Cuál debería llevarla?|cancion|ventana|reloj|Es aguda y acaba en n.
+Sus ojos son dos luceros.#¿Qué recurso es?|Metáfora|Comparación|Pregunta|No usa «como»: dice que una cosa es otra.
+¿Qué palabra tiene un diptongo?|Puerta|Teatro|Poeta|Dos vocales juntas en la misma sílaba.
+Le di el libro a Marta.#¿A quién se refiere «le»?|A Marta|Al libro|A mí|¿Quién recibe el libro?
+---
+Si ___ más tiempo, leería otro libro.#¿Qué palabra falta?|tuviera|tendría|tengo|Detrás de «si» no va «tendría».
+¿Qué frase está bien escrita?|Echo de menos a Tito|Hecho de menos a Tito|Echo de menos ha Tito|«Echar» no lleva h, y «a» aquí tampoco.
+Están escritas sin tildes.#¿Cuál es esdrújula?|brujula|camion|azucar|La voz sube en la antepenúltima sílaba.
+¿Qué palabra tiene un hiato?|País|Cielo|Aire|Las dos vocales se dicen en sílabas distintas.
+Llegó tarde; no obstante, pudo entrar.#¿Qué significa «no obstante»?|Sin embargo|Por eso|Además|Une dos ideas que se oponen.
+`},
+logica:{1:`
+¿Qué se hace primero?|Poner el calcetín|Poner el zapato|Atar el cordón|Va pegado al pie.
+*Brilla en el cielo de día.#¿Qué es?|sol|luna|barco|Es amarillo y da calor.
+¿Qué usas cuando llueve?|Paraguas|Gafas de sol|Bañador|Se abre por encima de la cabeza.
+*¿Cuál vuela?|abeja|vaca|pez|Tiene alas.
+*¿Cuál no se come?|pelota|fresa|manzana|Sirve para jugar.
+*¿Cuál rueda mejor?|pelota|casa|arbol|Es redonda.
+Rojo, azul, rojo, azul, rojo...#¿Qué color sigue?|Azul|Rojo|Verde|Los dos colores se turnan.
+*¿Quién pesa más?|vaca|gallina|abeja|Imagina que las coges en brazos.
+Palmada, salto, palmada, salto...#¿Qué toca ahora?|Palmada|Salto|Giro|Hazlo tú y verás qué sigue.
+Hay un bebé, un niño y un abuelo.#¿Quién es el mayor?|El abuelo|El niño|El bebé|Ha cumplido muchos años.
+¿Cuál tiene ruedas?|Coche|Barco|Cama|Va por la carretera.
+¿Qué está muy frío?|Un helado|El fuego|El sol|Se guarda en el congelador.
+La pelota está debajo de la mesa.#¿Qué hay encima de la pelota?|La mesa|El suelo|La cama|Imagínate tumbado junto a la pelota.
+¿Qué viene después de la tarde?|La noche|La mañana|El mediodía|El cielo se pone oscuro.
+*¿Cuál es el más pequeño en la vida real?|abeja|vaca|casa|Cabe en una flor.
+---
+*Sol, sol, luna, sol, sol...#¿Qué sigue?|luna|sol|estrella|Dilo como una canción: sol, sol...
+Ana es más alta que Leo.#¿Quién es más bajo?|Leo|Ana|Son iguales|Imagínalos juntos.
+Tiene hojas, pero no es una planta. Se lee.#¿Qué es?|Un libro|Una flor|Una mesa|Dentro hay cuentos.
+Todos los perros ladran. Tito es un perro.#¿Qué hace Tito?|Ladra|Maúlla|Vuela|Hace lo mismo que todos los perros.
+Hoy es lunes.#¿Qué día será mañana?|Martes|Domingo|Viernes|Di los días en orden.
+---
+Vera llega antes que Hugo. Hugo llega antes que Sara.#¿Quién llega al final?|Sara|Vera|Hugo|Ponlos en fila.
+Uno, dos, tres, uno, dos, tres, uno...#¿Qué sigue?|Dos|Uno|Tres|Son tres que se repiten.
+Mi globo es rojo, verde o azul. No es rojo. No es verde.#¿De qué color es?|Azul|Rojo|Verde|Tacha los que no son.
+La pelota está en la caja roja o en la azul. En la roja no está.#¿Dónde está?|En la azul|En la roja|En ninguna|Solo queda una caja.
+Tiene cuello, pero no cabeza. Guarda agua.#¿Qué es?|Una botella|Una jirafa|Un pez|Tiene tapón.
+`,2:`
+3, 6, 9, 12...#¿Qué número sigue?|15|14|16|Sube de 3 en 3.
+20, 18, 16, 14...#¿Qué número sigue?|12|13|10|Baja de 2 en 2.
+¿Qué mes va después de marzo?|Abril|Mayo|Febrero|Aguas mil...
+¿Qué estación va justo antes del verano?|Primavera|Otoño|Invierno|Salen muchas flores.
+Tengo agujas, pero no coso.#¿Qué soy?|El reloj|El dedal|El botón|Doy la hora.
+Un lápiz mide un palmo. Una regla mide dos.#¿Cuál es más largo?|La regla|El lápiz|Miden igual|Dos palmos son más que uno.
+A, C, E, G...#¿Qué letra sigue?|I|H|J|Se salta una letra cada vez.
+Todos los gatos de Ana son negros. Michi es un gato de Ana.#¿Cómo es Michi?|Negro|Blanco|No se sabe|Es como todos los gatos de Ana.
+¿Qué no puede pasar de verdad?|Un pez en bici|Un pez nadando|Un pez comiendo|Imagínalo: ¿lo has visto fuera de un cuento?
+Ayer fue jueves.#¿Qué día es hoy?|Viernes|Miércoles|Sábado|Avanza un día.
+Leo tiene 8 años. Iker tiene 2 más.#¿Quién es mayor?|Iker|Leo|Son iguales|Calcula los años de Iker.
+Cuanta más hay, menos se ve.#¿Qué es?|La oscuridad|La luz|El agua|Llega al apagar la lámpara.
+Mesa, silla y armario van juntos.#¿Cuál es del mismo grupo?|Sofá|Puerta|Cuchara|Son muebles.
+Pato, vaca, pato, vaca...#¿Cuántas patas tiene el siguiente?|2|4|6|Averigua primero qué animal toca.
+En la fila, Sara es la tercera.#¿Cuántos hay delante de ella?|2|3|1|Delante están el primero y el segundo.
+---
+1, 2, 4, 7, 11...#¿Qué número sigue?|16|15|14|Los saltos crecen: 1, 2, 3, 4...
+Hugo es mayor que Vera. Iker es menor que Vera.#¿Quién es el menor?|Iker|Vera|Hugo|Ponlos en fila por edad.
+Tienes 3 camisetas y 2 pantalones.#¿Cuántos conjuntos distintos puedes hacer?|6|5|3|Con cada pantalón puedes usar las 3 camisetas.
+Todas las flores de la caja son rojas. Saco una.#¿Cómo es?|Roja, seguro|Quizá azul|Blanca|Piensa en la palabra «todas».
+En una carrera adelantas al segundo.#¿En qué puesto vas ahora?|Segundo|Primero|Tercero|Ocupas su sitio. ¿Queda alguien delante?
+---
+Ana, Leo y Sara tienen un perro, un gato y un pez. Ana tiene el pez. Leo no tiene el gato.#¿Quién tiene el gato?|Sara|Leo|Ana|Tacha a quien no puede ser.
+1, 1, 2, 3, 5, 8...#¿Qué número sigue?|13|11|16|Suma los dos últimos.
+Un caracol sube 3 metros cada día y baja 1 cada noche.#¿Cuánto ha subido tras 2 días y 2 noches?|4 metros|6 metros|2 metros|Cada día completo sube 2.
+Cuatro amigos se dan la mano, una vez con cada uno.#¿Cuántos saludos hay?|6|4|12|El primero saluda a 3, el segundo a otros 2...
+Un melón pesa como 4 manzanas.#¿Cuántas manzanas pesan como 3 melones?|12|7|8|Son 4 manzanas por cada melón.
+`,3:`
+1, 4, 9, 16...#¿Qué número sigue?|25|20|24|1 × 1, 2 × 2, 3 × 3...
+Z, X, V, T...#¿Qué letra sigue?|R|S|Q|El abecedario al revés, saltando una.
+Rápido es a lento como alto es a…#¿Qué palabra falta?|bajo|grande|veloz|Son contrarios.
+Ningún reptil tiene pelo. La iguana es un reptil.#¿Qué sabemos de la iguana?|No tiene pelo|Tiene pelo|Nada seguro|Lo que vale para todos vale para ella.
+Hace 3 días fue martes.#¿Qué día es hoy?|Viernes|Jueves|Sábado|Avanza tres días desde el martes.
+Son las 10:45.#¿Cuántos minutos faltan para las 11:10?|25|35|15|Primero hasta las 11 y luego 10 más.
+Lanzo una moneda al aire.#¿Qué es más probable?|Las dos igual|Cara|Cruz|Tiene dos lados iguales.
+En una bolsa hay 5 bolas rojas y 1 azul.#¿Qué color es más probable sacar?|Rojo|Azul|Los dos igual|¿De cuál hay más?
+64, 32, 16, 8...#¿Qué número sigue?|4|6|2|Cada vez es la mitad.
+Médico es a hospital como maestro es a…#¿Qué palabra falta?|escuela|libro|alumno|Es el lugar donde trabaja.
+¿Cuántas caras tiene un dado normal?|6|4|8|Mira qué números lleva.
+Nora cumple años un día 30.#¿Qué mes no puede ser?|Febrero|Abril|Junio|Es el mes más corto.
+El doble de mi edad es 18.#¿Cuántos años tengo?|9|36|8|Haz la mitad.
+Mi reloj va 5 minutos adelantado y marca las 8:00.#¿Qué hora es?|7:55|8:05|7:50|La hora de verdad es un poco antes.
+Todos mis lápices son azules o verdes. Este no es azul.#¿Cómo es?|Verde|Azul|Rojo|Solo hay dos opciones y una no vale.
+---
+2, 3, 5, 9, 17...#¿Qué número sigue?|33|25|34|Los saltos se doblan: 1, 2, 4, 8...
+Vera está a la derecha de Leo. Leo está a la derecha de Ana.#¿Quién está en medio?|Leo|Vera|Ana|Dibújalos en una fila.
+Una cuadrícula tiene 2 filas y 2 columnas.#¿Cuántos cuadrados ves, contando el grande?|5|4|6|Cuenta los pequeños y también el de fuera.
+Algunos pájaros no vuelan. El pío es un pájaro.#¿Vuela el pío?|No se puede saber|Seguro que sí|Seguro que no|«Algunos» no quiere decir todos.
+Dos padres y dos hijos van juntos, pero solo son tres personas.#¿Quiénes son?|Abuelo, padre e hijo|Tres hermanos|Tres amigos|Uno de ellos es padre y también hijo.
+---
+3 gatos cazan 3 ratones en 3 minutos.#¿Cuánto tardan 6 gatos en cazar 6 ratones?|3 minutos|6 minutos|9 minutos|Cada gato caza un ratón. ¿Cuánto tarda?
+Un ladrillo pesa 1 kilo más medio ladrillo.#¿Cuánto pesa el ladrillo?|2 kilos|1 kilo y medio|3 kilos|El otro medio ladrillo pesa justo 1 kilo.
+Leo siempre miente. Dice: «No tengo perro».#¿Qué es verdad?|Tiene perro|No tiene perro|No se sabe|Dale la vuelta a lo que dice.
+Una planta dobla su tamaño cada día. El día 10 llena el lago.#¿Qué día llenaba la mitad?|El 9|El 5|El 8|Retrocede un solo día.
+Hay calcetines negros y blancos en un cajón, a oscuras.#¿Cuántos sacas para tener seguro dos iguales?|3|2|4|Los dos primeros podrían ser distintos.
+`},
+ciencias:{1:`
+¿Qué animal tiene trompa?|Elefante|León|Caballo|Es gris y enorme.
+¿Dónde duerme un pájaro pequeño?|En el nido|En la cuadra|En el mar|Lo hace con ramitas.
+¿Quién tiene rayas blancas y negras?|Cebra|Elefante|Oso pardo|Se parece a un caballo.
+¿Qué fruta es amarilla y alargada?|Plátano|Fresa|Uva|Les encanta a los monos.
+¿Cuántas patas tiene un pájaro?|2|4|6|Tantas como tus piernas.
+¿En qué estación hace más frío?|Invierno|Verano|Primavera|Nos ponemos gorro y bufanda.
+¿De qué color suele ser la hierba?|Verde|Azul|Morada|Como las hojas de los árboles.
+¿En qué se convierte una oruga?|Mariposa|Pez|Ratón|Tiene alas de colores.
+¿Con qué masticamos?|Dientes|Orejas|Dedos|Son blancos y hay que cepillarlos.
+¿Qué cae cuando nieva?|Copos|Hojas|Piedras|Son blancos y muy ligeros.
+¿Qué animal lleva la casa encima?|Caracol|Perro|Pato|Es muy lento.
+¿Cuándo se ven las estrellas?|De noche|Al mediodía|A la hora de comer|El cielo tiene que estar oscuro.
+¿Qué necesita una flor para vivir?|Agua|Zapatos|Caramelos|Se la damos con la regadera.
+¿Qué quema si lo tocas?|El fuego|La lana|El papel|Está muy caliente. ¡No se toca!
+¿Quién nos cuida los dientes?|El dentista|El panadero|El bombero|Su nombre se parece a «diente».
+---
+¿Quién nace de un huevo?|Pollito|Gatito|Ternero|Su mamá es la gallina.
+¿Qué flota en el agua?|Un corcho|Una piedra|Una moneda|Pesa muy poquito.
+¿Qué parte de la planta suele estar bajo tierra?|La raíz|La flor|La hoja|Por ahí bebe.
+¿Qué animal sale a cazar de noche?|Búho|Gallina|Vaca|Dice «uuuh» y tiene ojos muy grandes.
+¿De dónde sale la harina del pan?|Del trigo|De la leche|Del huevo|Es una planta con espigas.
+---
+¿Cómo se llama la rana cuando es bebé?|Renacuajo|Oruga|Pollito|Vive en el agua y tiene cola.
+¿Cuántas patas tiene una araña?|8|6|4|Son cuatro a cada lado.
+¿Qué mamá lleva a su cría en una bolsa?|Canguro|Yegua|Coneja|Da saltos muy grandes.
+Es un día de sol y caminas.#¿Qué hace tu sombra?|Se mueve contigo|Se queda quieta|Se va volando|Va siempre pegada a tus pies.
+Dejas un vaso de agua en el congelador.#¿Qué pasa?|Se hace hielo|Se calienta|Se pone verde|Allí hace muchísimo frío.
+`,2:`
+¿Cuántas patas tiene un insecto?|6|8|4|Tres a cada lado.
+¿Cuál es un anfibio?|Rana|Lagarto|Trucha|De pequeña vive en el agua y de mayor sale.
+¿Qué sentido está en la piel?|Tacto|Vista|Olfato|Con él notas si algo está suave.
+¿Qué hueso protege el cerebro?|El cráneo|La costilla|El fémur|Está en la cabeza.
+¿Qué come un animal carnívoro?|Carne|Hierba|Fruta|Piensa en un león.
+¿De qué está hecho el cristal de una ventana?|Vidrio|Lana|Cartón|Es transparente y se puede romper.
+¿De dónde sale la lana?|De la oveja|De un árbol|De una piedra|Se la cortan en primavera.
+¿En qué planeta vivimos?|La Tierra|Marte|Venus|Desde lejos se ve azul.
+¿Qué parece cambiar de forma a lo largo del mes?|La Luna|El Sol|Marte|A veces está llena.
+¿Qué aparato mide la temperatura?|Termómetro|Regla|Balanza|Se usa cuando tienes fiebre.
+¿Cuál es una fruta?|Pera|Lechuga|Queso|Crece en un árbol y es dulce.
+¿Qué puede salir con sol y lluvia a la vez?|El arcoíris|La nieve|La niebla|Tiene muchos colores.
+¿Qué animal pasa el invierno durmiendo?|Marmota|Gallina|Delfín|Se dice «dormir como una...».
+¿Qué es el viento?|Aire que se mueve|Agua que cae|Luz del Sol|No se ve, pero mueve las hojas.
+¿Qué sabor tiene el limón?|Ácido|Salado|Amargo|Te hace cerrar los ojos.
+---
+¿Qué lleva el agua de la raíz a las hojas?|El tallo|La flor|El fruto|Sujeta la planta.
+¿Qué mamífero puede volar?|Murciélago|Avestruz|Búho|Duerme cabeza abajo.
+¿Qué come un animal omnívoro?|Plantas y animales|Solo plantas|Solo carne|«Omni» significa todo.
+¿Por qué se forma una sombra?|Algo tapa la luz|Hace frío|Hay viento|Pon la mano delante de una lámpara.
+¿Qué color sale al mezclar pintura azul y amarilla?|Verde|Rojo|Negro|Es el color de la hierba.
+---
+¿Qué parte permite doblar el brazo?|La articulación|La piel|La uña|Está donde se juntan dos huesos.
+Un clavo se hunde, pero un barco de hierro flota.#¿Por qué?|Está hueco, con aire|El hierro no pesa|Lo sujeta el viento|Piensa en qué hay dentro del barco.
+¿Qué viaja más rápido?|La luz|El sonido|Un avión|Por eso ves el rayo antes de oír el trueno.
+¿Cómo respiran los peces?|Con branquias|Con pulmones|Con las aletas|Están a los lados de la cabeza.
+¿Qué gas del aire necesitamos para vivir?|Oxígeno|Helio|Vapor|Las plantas lo sueltan.
+`,3:`
+¿Cuántos huesos tiene, más o menos, un adulto?|206|50|1000|Son algo más de doscientos.
+¿Qué órganos limpian la sangre y hacen la orina?|Los riñones|Los pulmones|Los ojos|Hay dos y tienen forma de judía.
+¿Qué planeta está más lejos del Sol?|Neptuno|Júpiter|Marte|Es azul y muy frío.
+¿Qué capa de la Tierra pisamos?|La corteza|El núcleo|El manto|Se llama como la parte de fuera del pan.
+¿Cómo se llama la roca fundida que sale de un volcán?|Lava|Arena|Petróleo|Está tan caliente que brilla.
+¿Cómo se llama el paso de sólido a líquido?|Fusión|Evaporación|Condensación|Le pasa al hielo fuera del congelador.
+¿Qué órgano controla todo el cuerpo?|El cerebro|El hígado|El estómago|Está dentro del cráneo.
+¿Qué se mide con una balanza?|La masa|La temperatura|El tiempo|El resultado va en gramos o kilos.
+¿Qué fuerza nos atrae hacia el suelo?|La gravedad|El magnetismo|La electricidad|Por ella caen las cosas.
+¿Cuál es un animal vertebrado?|Salmón|Medusa|Araña|Tiene espinas y columna.
+¿Qué material conduce bien la electricidad?|Cobre|Madera|Plástico|Está dentro de los cables.
+¿En qué se mide la distancia entre dos ciudades?|Kilómetros|Litros|Gramos|Lo ves en las señales de carretera.
+¿Qué circula por las venas y las arterias?|Sangre|Aire|Saliva|Es roja.
+¿A cuántos grados se congela el agua?|0|10|50|Es el número más pequeño de los tres.
+¿Qué estudia la paleontología?|Los fósiles|Las estrellas|Las mareas|Gracias a ella conocemos los dinosaurios.
+---
+¿Qué provoca sobre todo las mareas?|La Luna|Los barcos|Los peces|Atrae el agua desde el cielo.
+¿Por qué hay estaciones?|La Tierra está inclinada|El Sol se apaga|La Luna la tapa|Mira cómo está colocado un globo terráqueo.
+¿Qué tienen todos los seres vivos?|Células|Huesos|Sangre|Solo se ven con microscopio.
+¿Dónde pasa casi todo el alimento a la sangre?|Intestino delgado|Boca|Esófago|Es un tubo larguísimo, después del estómago.
+¿Qué gas toman las plantas en la fotosíntesis?|Dióxido de carbono|Oxígeno|Helio|Es el que nosotros soltamos al respirar.
+---
+¿Qué ocurre en un eclipse de Sol?|La Luna tapa el Sol|La Tierra tapa el Sol|El Sol se apaga|Algo se pone entre el Sol y nosotros.
+¿Qué parte de la sangre lucha contra las infecciones?|Glóbulos blancos|Glóbulos rojos|Plaquetas|No son los que dan el color.
+¿Cuánto tarda la luz del Sol en llegar a la Tierra?|Unos 8 minutos|Un segundo|Un día|Es menos que un recreo, pero no es al instante.
+En un bosque desaparecen los zorros.#¿Qué pasa al principio con los conejos?|Hay más|Hay menos|Aprenden a volar|Ya no hay quien los cace.
+El aceite flota sobre el agua.#¿Por qué?|Es menos denso|Es más denso|Está más frío|Con el mismo tamaño, pesa menos.
+`},
+palabras:{1:`
+¿Qué palabra nombra una comida?|Sopa|Zapato|Silla|Se toma con cuchara.
+El perro hace...#¿Cómo sigue?|Guau|Miau|Muuu|Así ladra.
+Me siento en la ___.#¿Qué palabra falta?|silla|sopa|luna|Tiene cuatro patas.
+Me lavo las ___ con jabón.#¿Qué palabra falta?|manos|nubes|sillas|Tienen cinco dedos cada una.
+En la cabeza me pongo el ___.#¿Qué palabra falta?|gorro|zapato|guante|Abriga las orejas.
+¿Qué rima con «cama»?|Rama|Mesa|Pie|Está en el árbol.
+¿Qué rima con «queso»?|Beso|Mano|Luna|Se da en la mejilla.
+¿Qué palabra empieza por «B»?|Bota|Dado|Luna|Se pone en el pie.
+Abro la puerta con la ___.#¿Qué palabra falta?|llave|flor|cuchara|Entra en la cerradura.
+¿Quién apaga los fuegos?|Bombero|Cartero|Pintor|Va en un camión rojo.
+¿Quién hace el pan?|Panadero|Médico|Piloto|Su nombre empieza por «pan».
+El pájaro vuela con sus ___.#¿Qué palabra falta?|alas|ruedas|manos|Tienen plumas.
+¿Qué palabra acaba en «A»?|Luna|Sol|Perro|Di cada una y estira el final.
+De noche duermo en mi ___.#¿Qué palabra falta?|cama|taza|bota|Tiene almohada.
+¿Qué dices cuando te vas?|Adiós|Hola|Gracias|Se dice moviendo la mano.
+---
+¿Qué palabra se esconde en «girasol»?|Sol|Luna|Mar|Está al final de la palabra.
+¿Qué palabra sale si juntas «ca» y «ma»?|Cama|Capa|Casa|En ella duermes.
+Cambia la «L» de «luna» por una «C».#¿Qué palabra sale?|Cuna|Cura|Cara|En ella duerme un bebé.
+¿Cuántas letras tiene «flor»?|4|3|5|Cuéntalas: efe, ele, o, erre.
+*Tengo las orejas largas y doy saltos.#¿Quién soy?|conejo|vaca|pez|Me gustan las zanahorias.
+---
+Las letras N, A y P están desordenadas.#¿Qué palabra forman?|Pan|Pez|Mano|Empieza por la P. Se come.
+¿Qué palabra se esconde en «soldado»?|Dado|Luna|Pato|Tapa «sol» con el dedo.
+Quita la primera letra de «bola».#¿Qué queda?|Ola|Bol|Lobo|Está en el mar.
+*Soy redonda y a veces parezco una sonrisa. Salgo de noche.#¿Quién soy?|luna|sol|nube|Hay una canción de buenas noches para mí.
+«Gato», «pato» y «plato» riman.#¿Cuál rima también?|Rato|Perro|Casa|Tiene que acabar en «ato».
+`,2:`
+¿Dónde se compran las medicinas?|Farmacia|Librería|Frutería|Tiene una cruz verde.
+Estoy tan cansado que me ___.#¿Qué palabra falta?|duermo|baño|peino|Pasa cuando cierras los ojos.
+¿Qué palabra significa «muy grande»?|Enorme|Mínimo|Corto|Así es una ballena.
+¿Cómo se llama un lugar lleno de árboles?|Bosque|Desierto|Playa|Allí vive el lobo del cuento.
+¿Qué palabra está hecha con otras dos?|Paraguas|Ventana|Cuchara|Para... ¿qué?
+El bizcocho está en el horno y huele muy ___.#¿Qué palabra falta?|bien|buena|bueno|Dice cómo huele.
+¿Quién lleva los mandos de un avión?|Piloto|Cocinero|Jardinero|Se sienta en la cabina.
+¿Qué palabra es de la familia de «agua»?|Aguacero|Aguja|Águila|Es una lluvia muy fuerte.
+¿Qué rima con «canción»?|Corazón|Cantar|Música|Las dos acaban en «ón».
+Ayer ___ al cine con mi abuela.#¿Qué palabra falta?|fui|voy|iré|Ya ha pasado.
+¿Cómo se llama la casa del perro?|Caseta|Colmena|Establo|Es una casa pequeña.
+¿Qué palabra nombra una herramienta?|Martillo|Almohada|Naranja|Sirve para clavar clavos.
+¿Cuál es el contrario de «ganar»?|Perder|Jugar|Correr|A nadie le gusta, pero no pasa nada.
+¿Qué es «un par de botas»?|Dos botas|Una bota|Diez botas|Una para cada pie.
+Hace tanto calor que ___ la ventana.#¿Qué palabra falta?|abro|cierro|pinto|Así entra el aire fresco.
+---
+Cambia la «m» de «mesa» por una «p».#¿Qué palabra sale?|Pesa|Peso|Misa|Se levanta en el gimnasio.
+¿Qué palabra se esconde en «camiseta»?|Seta|Cama|Mesa|Crece en el bosque y tiene sombrero.
+Las letras O, B, L y O están desordenadas.#¿Qué palabra forman?|Lobo|Bola|Globo|Aúlla a la luna.
+Un banco sirve para sentarse.#¿Y para qué sirve otro tipo de banco?|Guardar dinero|Cocinar|Nadar|Hay cajeros en la puerta.
+¿Qué palabra no tiene que ver con el mar?|Tractor|Ola|Barco|Trabaja en el campo.
+---
+¿Qué palabra se lee igual al revés?|Reconocer|Conocer|Reconocido|Compara la primera letra con la última y sigue.
+Tengo dientes y no muerdo. Te arreglo el pelo.#¿Qué soy?|El peine|El tenedor|La sierra|Me guardan en el baño.
+Blanca por dentro, verde por fuera. Si quieres que te lo diga, espera.#¿Qué es?|La pera|La uva|La lima|La respuesta está escondida en la última palabra.
+¿Qué es «la sobremesa»?|El rato tras comer|Un mantel grande|Una mesa muy alta|La gente se queda charlando.
+Una vela puede dar luz o mover un barco.#¿En qué frase mueve un barco?|El viento hinchó la vela|Sopló la vela|La vela se derritió|Piensa en qué la empuja.
+`,3:`
+¿Qué significa «transparente»?|Deja ver a través|Pesa mucho|Tiene colores|Como el cristal limpio.
+¿Cuál es el contrario de «permitir»?|Prohibir|Dejar|Ayudar|Lo hace una señal roja y redonda.
+No dijo la verdad: ___.#¿Qué palabra falta?|mintió|midió|sintió|Viene de «mentir».
+¿Qué palabra es de la familia de «tierra»?|Terreno|Terror|Ternero|Es un trozo de campo.
+¿Quién estudia las estrellas?|Astrónomo|Geólogo|Botánico|«Astro» es otro nombre de las estrellas.
+¿Qué significa «releer»?|Leer otra vez|Leer mal|Leer deprisa|«Re» indica que se repite.
+¿Qué es un archipiélago?|Un grupo de islas|Una montaña|Un barco antiguo|Las Canarias son uno.
+¿Cuál es el contrario de «optimista»?|Pesimista|Alegre|Valiente|Cree que todo saldrá mal.
+Llegamos tarde ___ del atasco.#¿Qué falta?|por culpa|en lugar|dentro|El atasco fue la causa.
+¿Qué palabra nombra un sentimiento?|Nostalgia|Nariz|Noviembre|Es echar de menos otros tiempos.
+¿Qué significa «inmóvil»?|Que no se mueve|Que va rápido|Que no se ve|«In» quiere decir que no.
+¿Qué palabra nombra a quien no puede oír?|Sordo|Ciego|Mudo|Muchas de estas personas hablan con signos.
+¿Qué palabra significa «ponerse de acuerdo»?|Pactar|Discutir|Dudar|Se hace un pacto.
+¿Qué cuenta una biografía?|La vida de alguien|Cómo cocinar|Dónde hay plantas|«Bio» significa vida.
+¿Qué expresión significa «de repente»?|De golpe|Poco a poco|A menudo|Ocurre sin avisar.
+---
+¿Qué es «estar entre la espada y la pared»?|No tener salida fácil|Luchar en un castillo|Colgar un cuadro|Cualquier opción es mala.
+¿Qué significa «sub» en «subterráneo»?|Debajo|Encima|Contra|Piensa por dónde va el metro.
+Cambia de orden las letras de «amor».#¿Qué palabra puedes formar?|Roma|Rama|Moro|Es la capital de Italia.
+Aunque llovía, salimos.#¿Qué nos dice «aunque»?|La lluvia no lo impidió|Salimos por la lluvia|No salimos|Salieron a pesar de algo.
+¿Qué significa «ser un lince»?|Ser muy listo|Ser muy lento|Tener mucho pelo|El lince tiene una vista estupenda.
+---
+¿Qué significa «perspicaz»?|Que lo nota todo|Que tiene prisa|Que habla mucho|Un buen detective lo es.
+¿Cuál es el contrario de «efímero»?|Duradero|Breve|Frágil|Efímero es lo que dura muy poco.
+¿Qué es «irse por los cerros de Úbeda»?|Desviarse del tema|Hacer senderismo|Perder el autobús|Pasa cuando alguien no responde a lo que le preguntan.
+Al ver el precio, Nora dijo: «¡Es una ganga!».#¿Cómo era el precio?|Muy bajo|Muy alto|Normal|Nora está contenta de comprarlo.
+¿Cada cuánto sale una revista bimestral?|Cada dos meses|Dos veces al mes|Cada dos años|«Bi» es dos y «mestral» viene de mes.
+`}};
+/* Cada línea, ya separada. r: 0 normal, 1 difícil, 2 muy difícil */
+const BANCO={};
+for(const m in PREGUNTAS){
+  BANCO[m]={};
+  for(const n in PREGUNTAS[m])BANCO[m][n]=PREGUNTAS[m][n].trim().split('\n---\n').reduce((l,g,r)=>l.concat(g.split('\n').map(s=>{
+    const dib=s[0]==='*',[ini,ok,a,b,p]=s.slice(dib?1:0).split('|'),i=ini.indexOf('#'),c=i<0?'':ini.slice(0,i),q=ini.slice(i+1);
+    return{clave:'b'+c+q,c,q,ok,m:[a,b],p,r,dib,lento:c.length>60};
+  })),[]);
+}
+function deBanco(x,n){
+  const l=baraja([x.ok,...x.m]),nom=y=>x.dib?NOM[y]||({arbol:'árbol'})[y]||y:y;
+  return{clave:x.clave,enun:x.q,voz:(x.c+' '+x.q).replace('___','... hueco ...')+(n===1?' '+l.map(nom).join(', ')+'.':''),visual:x.c?texto(x.c):'',
+    ops:l.map(y=>x.dib?op(ic(y),y===x.ok,nom(y)):op(y,y===x.ok)),grande:l.every(y=>y.length<4),lento:x.lento,reto:x.r,pista:x.p,vp:x.p};
+}
+/* Etiqueta de dificultad: 1 difícil, 2 muy difícil */
+const sello=r=>r?`<span class="dureza s${r}"><i aria-hidden="true">${'★'.repeat(r+1)}</i> ${r>1?'Muy difícil':'Difícil'}</span>`:'';
+/* Con qué frecuencia salen las difíciles y las muy difíciles, según cómo vaya el niño */
+const FRECRETO=[[.1,.04],[.16,.08],[.2,.12]];
+const vistasDe=k=>(yo.vistas[k]||'').split(' ').filter(Boolean);
+function apuntaVista(k,clave){
+  const h=huellaDe(clave);
+  yo.vistas[k]=vistasDe(k).filter(x=>x!==h).concat(h).slice(-MAX_VISTAS).join(' ');
+}
+/* Siguiente pregunta: una que no haya salido y, si ya han salido todas, la que lleve más
+   tiempo sin verse. corre: para los zombies, sin lecturas ni preguntas difíciles. */
+function elige(m,n,r,calma,corre){
+  const k=m+n,v=new Map(vistasDe(k).map((h,i)=>[h,i])),hace=c=>{const i=v.get(huellaDe(c));return i===undefined?-1:i;};
+  const deLista=g=>{
+    let mejor=Infinity,l=[];
+    BANCO[m][n].forEach(x=>{
+      if(x.r!==g||corre&&x.lento)return;
+      const h=hace(x.clave);
+      if(h<mejor){mejor=h;l=[x];}else if(h===mejor)l.push(x);
+    });
+    return[deBanco(uno(l),n),mejor];
+  };
+  const deReglas=()=>{
+    let mejor=Infinity,e=null;
+    for(let i=0;i<200&&mejor>=0;i++){
+      const x=uno(GEN[m][n])(r),h=corre&&(!x.ops||x.lento)?Infinity:hace(x.clave);
+      if(h<mejor){mejor=h;e=x;}
+    }
+    return[e,mejor];
+  };
+  const z=Math.random(),[d,md]=FRECRETO[r],g=calma||corre?0:z<md?2:z<md+d?1:0;
+  let e;
+  if(g)e=deLista(g);
+  else{
+    const modos=Math.random()<.4?[()=>deLista(0),deReglas]:[deReglas,()=>deLista(0)];
+    e=modos[0]();
+    if(e[1]>=0){const o=modos[1]();if(o[1]<e[1])e=o;}
+  }
+  apuntaVista(k,e[0].clave);
+  return e[0];
+}
+let materia=null,ej=null;
 function verEscuela(){
   $('#esc-cab').innerHTML=cabecera(materia?'libros':'ir',materia?'Libros':'Jardín',materia?MATERIAS[materia]:'Escuela')+'<div class="meta" id="meta"></div>';
   meta();
   if(!materia){
     const t={mates:'1 2 3',lengua:'A B C',logica:'▲ ● ■',ciencias:ic('sol')+ic('arbol'),palabras:ic('letras')};
     $('#esc-cuerpo').innerHTML=`<div class="libros">${Object.keys(MATERIAS).map(m=>`<button class="libro l-${m}" data-a="materia" data-m="${m}"><em aria-hidden="true">${t[m]}</em><span><b>${MATERIAS[m]}</b>${plural(yo.historial[m].hechos,'reto superado','retos superados')}</span></button>`).join('')}
-      <button class="libro l-musica" data-a="ir" data-p="musica"><em aria-hidden="true">${ic('nota')}</em><span><b>Estudio musical</b>${Object.keys(yo.melodias).length} de ${Object.keys(MELODIAS).length} melodías</span></button></div>
+      <button class="libro l-musica" data-a="ir" data-p="musica"><em aria-hidden="true">${ic('nota')}</em><span><b>Estudio musical</b>${basicasDe(yo)} de ${BASICAS.length} melodías y 4 canciones difíciles</span></button></div>
       <button class="tablon" data-a="ir" data-p="casos">${ic('lupa')}<span><b>Tablón de casos</b>Ha desaparecido algo del jardín. ¿Investigas?</span></button>
       <div class="globo" id="g-esc" style="margin-top:12px"></div>`;
     globo('g-esc','Elige un libro. Cada 5 retos resueltos ganas una semilla. Con 5 seguidos sin fallar, ganas una vida.');
@@ -2622,12 +3139,12 @@ function meta(){
 }
 function nuevoEj(){
   const n=nivel(yo),r=yo.ritmo[materia].n;
-  for(let i=0;i<25;i++){ej=uno(GEN[materia][n])(r);if(!recientes.includes(ej.clave))break;}
-  recientes.push(ej.clave);if(recientes.length>6)recientes.shift();
+  /* Nunca dos difíciles seguidas */
+  ej=elige(materia,n,r,!!(ej&&ej.reto));
   ej.fallos=0;ej.hecho=false;ej.n=n;
   const largo=!ej.dos&&ej.ops&&ej.ops.some(o=>!o.h.includes('<')&&o.h.length>8);
   $('#esc-cuerpo').innerHTML=`<div class="clase">
-    <div class="pizarra"><div class="preg"><p class="enun">${ej.enun}</p>${hayVoz?`<button class="redondo" data-a="escuchar" aria-label="Escuchar la pregunta">${ic('sonido')}</button>`:''}</div><div id="visual" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px">${ej.visual||''}</div></div>
+    <div class="pizarra">${sello(ej.reto)}<div class="preg"><p class="enun">${ej.enun}</p>${hayVoz?`<button class="redondo" data-a="escuchar" aria-label="Escuchar la pregunta">${ic('sonido')}</button>`:''}</div><div id="visual" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px">${ej.visual||''}</div></div>
     <div id="ej-ops">${ej.ops?`<div class="ops ${ej.grande?'grande':''} ${largo?'largo':''} ${ej.dos?'dos':''}" style="--n:${ej.ops.length}">${ej.ops.map((o,i)=>`<button class="op" data-a="responder" data-i="${i}"${o.l?` aria-label="${o.l}"`:''}>${o.h}</button>`).join('')}</div>`:''}</div>
     <div class="globo" id="g-ej"></div></div>`;
   if(ej.tipo==='silabas')pintaSilabas();
@@ -2724,9 +3241,11 @@ const premio=pg=>`<p style="display:flex;align-items:center;justify-content:cent
 function acierto(){
   ej.hecho=true;callar();
   const h=yo.historial[materia],r=yo.ritmo[materia];
-  h.hechos++;yo.estrellas++;
+  /* Las difíciles dan estrellas de más si se aciertan a la primera */
+  const extra=ej.fallos?0:ej.reto||0,antes=yo.estrellas;
+  h.hechos++;yo.estrellas+=1+extra;
   const linea=(i,t)=>`<div style="display:flex;align-items:center;gap:8px">${ic(i)}<span>${t}</span></div>`;
-  let gana;
+  let gana,bonus=extra?linea('estrella',`<b>¡${extra>1?'Era muy difícil':'Era difícil'} y lo has clavado!</b> ${plural(extra,'estrella','estrellas')} de regalo.`):'';
   /* Semilla: cada 5 retos resueltos, seguidos o no, hasta el tope del día */
   if(topeSem())gana=linea('semilla','Hoy ya has ganado todas tus semillas. ¡Mañana más!');
   else if(++yo.cuentaSem>=CADA_PREMIO){yo.cuentaSem=0;yo.semillas++;semHoy().n++;gana=linea('semilla','<b>¡Ganas una semilla!</b>');}
@@ -2741,15 +3260,16 @@ function acierto(){
     }else if(yo.vidas<VIDAS)gana+=linea('corazon',`Llevas ${yo.racha} ${yo.racha===1?'seguido':'seguidos'} de 5 para una vida.`);
   }
   if(!ej.fallos){h.primera++;r.mal=0;if(++r.ok>=4){r.ok=0;r.n=Math.min(2,r.n+1);}}
-  else{r.ok=0;if(++r.mal>=2){r.mal=0;r.n=Math.max(0,r.n-1);}}
-  const pg=yo.estrellas%5===0?darPegatina():null;
+  /* Fallar una difícil no baja la dificultad del resto */
+  else if(!ej.reto){r.ok=0;if(++r.mal>=2){r.mal=0;r.n=Math.max(0,r.n-1);}}
+  const pg=Math.floor(yo.estrellas/5)>Math.floor(antes/5)?darPegatina():null;
   guardar();barra();meta();
   const f=uno(['¡Muy bien','¡Lo has conseguido','¡Genial','¡Estupendo']);
-  globo('g-ej',`<b>${f}, ${esc(yo.nombre)}!</b>${gana}
+  globo('g-ej',`<b>${f}, ${esc(yo.nombre)}!</b>${bonus}${gana}
     ${pg?`<div style="display:flex;align-items:center;gap:8px">${ic(pg)}<b>¡Y una pegatina nueva!</b></div>`:''}
     <button class="btn" data-a="siguiente" id="sig">Siguiente reto</button>`);
   $('#sig').focus({preventScroll:true});verGlobo();
-  if(pg){son.fiesta();confeti(90);}else son.bien();
+  if(pg||extra){son.fiesta();confeti(90);}else son.bien();
 }
 
 /* ---------- Estudio musical ----------
@@ -2785,7 +3305,7 @@ const entera=k=>{
 };
 /* Entrega las pegatinas exclusivas si la colección está completa y aún faltan */
 function loteMusical(){
-  if(Object.keys(yo.melodias).length<Object.keys(MELODIAS).length||PEGAMUSICA.every(x=>yo.pegatinas[x]))return false;
+  if(basicasDe(yo)<BASICAS.length||PEGAMUSICA.every(x=>yo.pegatinas[x]))return false;
   PEGAMUSICA.forEach(x=>{yo.pegatinas[x]=yo.pegatinas[x]||1;});
   return true;
 }
@@ -2819,7 +3339,9 @@ function verMusica(){
   }
   /* Para quien ya tenía la colección completa antes de que existieran estas pegatinas */
   if(loteMusical()){guardar();barra();tostada('¡Colección completa! Tienes cuatro pegatinas musicales nuevas en tu álbum.');}
-  const t=Object.keys(MELODIAS),n=Object.keys(yo.melodias).length;
+  const t=BASICAS,n=basicasDe(yo);
+  /* Las difíciles de su nivel, y las que ya aprendiera en otro */
+  const dif=Object.keys(MELODIAS).filter(k=>MELODIAS[k].l&&(MELODIAS[k].l===nivel(yo)||yo.melodias[k]));
   $('#mus-cuerpo').innerHTML=`<div class="musica"><div class="globo" id="g-mus"></div>
     <div class="co-dos"><button class="btn" data-a="musNueva">${ic('nota')}${n<t.length?'Aprender una melodía':'Volver a tocar'}</button>
       <button class="btn claro" data-a="coNueva">${ic('lapiz')}Componer mi canción</button>
@@ -2827,6 +3349,9 @@ function verMusica(){
     <h3 class="tit" style="margin-bottom:0">Melodías del jardín: ${n} de ${t.length}</h3>
     <div class="discos">${t.map(k=>yo.melodias[k]?`<button class="disco" data-a="musOye" data-k="${k}" aria-pressed="${yo.melodia===k}">${ic(MELODIAS[k].i)}<b>${MELODIAS[k].n}</b>${yo.melodia===k?'Suena en el jardín':'Toca para elegirla'}</button>`
       :`<div class="disco falta">${ic(MELODIAS[k].i)}<b>Por descubrir</b></div>`).join('')}</div>
+    <h3 class="tit" style="margin-bottom:0">Canciones difíciles: ${dif.filter(k=>yo.melodias[k]).length} de ${dif.length}</h3>
+    <div class="discos">${dif.map(k=>{const M=MELODIAS[k],si=yo.melodias[k];
+      return`<div class="disco-mio"><button class="disco" data-a="${si?'musOye':'musReto'}" data-k="${k}" ${si?`aria-pressed="${yo.melodia===k}"`:''}>${sello(M.d-1)}${ic(M.i)}<b>${M.n}</b>${!si?'Toca para aprenderla':yo.melodia===k?'Suena en el jardín':'Toca para elegirla'}</button>${si?`<button class="btn claro" data-a="musReto" data-k="${k}" aria-label="Volver a tocar ${M.n}">Tocar</button>`:''}</div>`;}).join('')}</div>
     ${yo.canciones.length?`<h3 class="tit" style="margin-bottom:0">Mis canciones: ${yo.canciones.length} de ${MAX_CAN}</h3>
     <div class="discos">${yo.canciones.map(c=>`<div class="disco-mio"><button class="disco" data-a="musOye" data-k="${c.id}" aria-pressed="${yo.melodia===c.id}">${ic('micro')}<b>${esc(c.n)}</b>${yo.melodia===c.id?'Suena en el jardín':'Toca para elegirla'}</button><button class="btn claro" data-a="coEdita" data-k="${c.id}" aria-label="Cambiar la canción ${esc(c.n)}">Cambiar</button><button class="btn claro" data-a="coComparte" data-k="${c.id}" aria-label="Compartir la canción ${esc(c.n)}">Compartir</button></div>`).join('')}</div>`:''}</div>`;
   globo('g-mus',n?`${esc(yo.nombre)}, elige qué melodía suena en el jardín${n<t.length?' o aprende una nueva':''}.`:`${esc(yo.nombre)}, repite tres secuencias y desbloquea una melodía para el jardín.`);
@@ -2836,10 +3361,10 @@ function muLuego(f,ms){
   const m=mu,va=()=>{if(mu!==m)return;if(modal.open){setTimeout(va,600);return;}f();};
   setTimeout(va,ms);
 }
-function muEmpieza(){
-  const t=Object.keys(MELODIAS),f=t.filter(k=>!yo.melodias[k]),n=nivel(yo);
+function muEmpieza(k){
+  const t=BASICAS,f=t.filter(k=>!yo.melodias[k]),n=nivel(yo);
   pararMel();
-  mu={k:f[0]||uno(t),n,hechas:0,pos:0,fallos:0,modo:'espera',sec:[]};
+  mu={k:k||f[0]||uno(t),n,hechas:0,pos:0,fallos:0,modo:'espera',sec:[]};
   verMusica();enfocar('musica');muSecuencia();
   globo('g-mus','Escucha primero. Después, repite las notas en el mismo orden.'+avisoMudo());
   const voz=n===1&&sonido&&hablar('Escucha, y después repite.');
@@ -2847,7 +3372,7 @@ function muEmpieza(){
 }
 function muSecuencia(){
   const M=MELODIAS[mu.k];
-  mu.sec=M.f[mu.hechas].slice(0,LARGOS[mu.n][mu.hechas]).map((n,i)=>[n,M.r[i]]);
+  mu.sec=(M.l?M.f[mu.hechas]:M.f[mu.hechas].slice(0,LARGOS[mu.n][mu.hechas])).map((n,i)=>[n,M.r[i]]);
   mu.pos=0;mu.fallos=0;muHuecos();
 }
 /* Tras dos fallos, los huecos enseñan qué notas son */
@@ -2867,7 +3392,7 @@ function muDemo(){
   tocar(m.sec,brilla,()=>{
     if(mu!==m)return;
     m.modo='toca';globo('g-mus','<b>¡Ahora tú!</b><span>Toca las láminas en el mismo orden.</span>');
-  },[640,540,460][m.n-1]);
+  },MELODIAS[m.k].ms||[640,540,460][m.n-1]);
 }
 function tocarNota(n){
   if(!mu||mu.modo!=='toca')return;
@@ -2896,7 +3421,7 @@ function muGana(){
   abrir(`<div class="centro">${ic(M.i,'gigante')}<h2>¡Bravo, ${esc(yo.nombre)}!</h2>
     <p>${nueva?'Has desbloqueado':'Has vuelto a tocar'} «${M.n}». Ahora suena en el jardín.</p>${pg?premio(pg):''}
     ${lote?`<p style="margin-top:12px"><b>¡Colección completa!</b> Ganas cuatro pegatinas musicales exclusivas.</p><div class="lote">${PEGAMUSICA.map(x=>ic(x)).join('')}</div>`:''}
-    <div class="fila"><button class="btn claro" data-a="musNueva">Otra melodía</button><button class="btn" data-a="musJardin">Ir al jardín</button></div></div>`);
+    <div class="fila"><button class="btn claro" data-a="${M.l?'cerrar':'musNueva'}">${M.l?'Seguir en el estudio':'Otra melodía'}</button><button class="btn" data-a="musJardin">Ir al jardín</button></div></div>`);
   confeti(140);tocar(entera(k),()=>{},()=>{},290);
 }
 
@@ -3552,14 +4077,8 @@ function verZombis(){
 const zSinVidas=()=>`<div class="z-intro"><h3>Te has quedado sin vidas</h3><p>No pasa nada, ${esc(yo.nombre)}: los zombies solo querían un abrazo. En la escuela ganas una vida por cada 5 aciertos seguidos.</p>
     <button class="btn" data-a="ir" data-p="escuela">Ir a la escuela</button></div>`;
 function zPregunta(){
-  const n=nivel(yo);let e;
-  for(let i=0;i<60;i++){
-    const m=uno(Object.keys(GEN));e=uno(GEN[m][n])(yo.ritmo[m].n);
-    /* Las lecturas no salen aquí: necesitan calma */
-    if(e.ops&&!e.lento&&!recientes.includes(e.clave))break;
-  }
-  if(!e.ops||e.lento)e=uno(GEN.mates[n])(0);
-  recientes.push(e.clave);if(recientes.length>6)recientes.shift();
+  /* Las lecturas y las difíciles no salen aquí: necesitan calma */
+  const n=nivel(yo),m=uno(Object.keys(GEN)),e=elige(m,n,yo.ritmo[m].n,true,true);
   zo.e=e;zo.T=zo.t=ZT[n];zo.corre=true;zPaso('corriendo');
   const largo=!e.dos&&e.ops.some(o=>!o.h.includes('<')&&o.h.length>8);
   $('#z-cuerpo').innerHTML=`<div class="clase"><div class="pizarra"><div class="preg"><p class="enun">${e.enun}</p>${hayVoz?`<button class="redondo" data-a="zEscucha" aria-label="Escuchar la pregunta">${ic('sonido')}</button>`:''}</div>${e.visual||''}</div>
@@ -4015,7 +4534,7 @@ function verAlbum(){
     <div class="album medallas">${MEDALLAS.map(m=>{const si=yo.medallas[m[0]];return`<div class="${si?'':'falta'}">${medalla(m[3])}<b>${m[1]}</b><small>${m[2]}${si?'. ¡Conseguida!':` (${Math.min(m[4],m[5](yo))} de ${m[4]})`}</small></div>`;}).join('')}</div>
     <h3>Pegatinas: ${n} de ${PEGATINAS.length}</h3><p style="margin-bottom:12px">Se ganan con cada 5 retos, con cada receta, con cada caso resuelto, con cada melodía nueva, al escapar de los zombies y la primera vez que terminas cada dibujo.</p>
     <div class="album">${PEGATINAS.map(x=>{const c=yo.pegatinas[x]||0;return`<div class="${c?'':'falta'}">${ic(x)}${c?'× '+c:'?'}</div>`;}).join('')}</div>
-    <h3>Pegatinas musicales exclusivas: ${PEGAMUSICA.filter(x=>yo.pegatinas[x]).length} de ${PEGAMUSICA.length}</h3><p style="margin-bottom:12px">Se consiguen al desbloquear todas las melodías del estudio musical.</p>
+    <h3>Pegatinas musicales exclusivas: ${PEGAMUSICA.filter(x=>yo.pegatinas[x]).length} de ${PEGAMUSICA.length}</h3><p style="margin-bottom:12px">Se consiguen al desbloquear las 6 melodías del jardín en el estudio musical.</p>
     <div class="album">${PEGAMUSICA.map(x=>`<div class="${yo.pegatinas[x]?'':'falta'}">${ic(x)}${yo.pegatinas[x]?'¡Tuya!':'?'}</div>`).join('')}</div>
     <div class="fila"><button class="btn" data-a="cerrar">Cerrar</button></div>`);
 }
@@ -4523,6 +5042,7 @@ const A={
   borrarSil:()=>{ej.puestas.pop();pintaSilabas();},
   caja:b=>tocarCaja(Number(b.dataset.i)),
   nota:b=>tocarNota(Number(b.dataset.n)),
+  musReto:b=>{if(MELODIAS[b.dataset.k])muEmpieza(b.dataset.k);},
   musNueva:()=>{cerrar();if(pantalla==='musica')muEmpieza();},
   sopa:b=>tocarSopa(Number(b.dataset.i)),
   cruci:b=>tocarCruci(b.dataset.l),
