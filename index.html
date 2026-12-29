@@ -359,6 +359,59 @@ dialog .campo{margin-top:14px;font-weight:800}
 
 /* Móviles muy estrechos: que quepan las palabras de ocho letras */
 @media (max-width:359px){.ops:not(.grande):not(.largo):not(.dos) .op{font-size:.95rem;padding-left:2px;padding-right:2px}}
+/* Casa: selector, estancias, muebles y familia */
+#p-casa,#p-sala{background:linear-gradient(#FCE9BC,#F3D9A2)}
+.salas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:900px;margin:14px auto 0}
+.sala-t{display:flex;flex-direction:column;align-items:center;min-width:0;background:var(--vainilla);border:4px solid var(--madera);border-radius:24px;box-shadow:0 5px 0 var(--madera);overflow:hidden;padding:0 0 8px;transition:transform .15s}
+.sala-t:active{transform:translateY(3px)}
+.sala-t:last-child{grid-column:1/-1}
+.s-foto{position:relative;display:block;width:100%;height:clamp(110px,17vh,190px);margin-bottom:6px}
+.s-foto>svg{display:block;width:100%;height:100%}
+.s-foto i{position:absolute;left:6px;bottom:4px;display:flex}
+.s-foto i .ic{width:36px;height:36px;margin-right:-6px;background:var(--vainilla);border:2px solid var(--madera);border-radius:50%}
+.sala-t:last-child .s-foto{height:clamp(150px,25vh,230px)}
+.sala-t b{font-size:1.15rem;line-height:1.2}
+.sala-t small{font-size:14px}
+.sala{display:flex;flex-direction:column;gap:12px;width:100%;margin:0 auto;flex:none}
+.sala-esc{position:relative;flex:none;width:min(100%,max(290px,calc((100vh - 270px)*.833)));aspect-ratio:400/480;margin:0 auto;border:8px solid var(--madera);border-radius:18px;overflow:hidden}
+.sala-esc>svg{position:absolute;inset:0;width:100%;height:100%}
+.fam-p{position:absolute;bottom:1%;width:23.500%;transform:translateX(-50%);border-radius:18px;padding:0}
+.fam-p svg{display:block;width:100%;height:auto}
+.fam-p:active{transform:translateX(-50%) scale(.95)}
+.sala-pie{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%}
+.brota{transform-box:fill-box;transform-origin:50% 100%;animation:brota .9s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes brota{from{transform:scale(.1);opacity:0}to{transform:none;opacity:1}}
+#fam-dice{position:fixed;z-index:30;max-width:min(300px,calc(100vw - 16px));width:max-content;background:#fff;border:3px solid var(--madera);border-radius:16px;padding:10px 14px;font-weight:800;line-height:1.3;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .2s}
+#fam-dice.ver{visibility:visible;opacity:1}
+#fam-dice::after{content:"";position:absolute;left:var(--x,50%);bottom:-11px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top:10px solid var(--madera)}
+.tienda .mueble{flex:none;width:64px;height:64px}
+.tienda li{gap:10px;padding:8px}
+.tienda span{flex:1 1 0}
+.tienda .btn{min-height:48px;padding:6px 10px;flex:none;font-size:16px}
+.tienda em{font-style:normal;font-weight:700;font-size:15px;color:var(--madera-o);max-width:84px;text-align:right;line-height:1.25}
+.deco-s{display:flex;align-items:center;gap:8px}
+.deco-s .ic{width:30px;height:30px}
+.deco-g .mueble{width:min(220px,60vw);height:170px}
+.niveles.tres{grid-template-columns:repeat(3,1fr)}
+dialog h4{margin:14px 0 6px;font-size:1rem}
+.fam-dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.fam-caja{background:#fffaeb;border:3px solid #E0C48F;border-radius:18px;padding:8px;margin-top:8px;min-width:0}
+dialog .fam-caja .campo{margin-top:8px}
+.fam-si{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;font-weight:800;text-align:left}
+.fam-si i{flex:none;width:30px;height:30px;border:3px solid var(--madera);border-radius:9px;background:#fff;display:grid;place-items:center;font-style:normal;color:#fff;font-size:18px;line-height:1}
+.fam-si[aria-pressed=true] i{background:var(--hoja-o);border-color:var(--hoja-o)}
+.fam-v{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:4px;margin-top:8px}
+.fam-v button{min-height:60px;min-width:0;padding:2px}
+.fam-v .ic{width:100%;max-width:72px;height:auto;aspect-ratio:1}
+.fam-cab{display:flex;gap:8px;align-items:center}
+.fam-cab .niveles{flex:1}
+.fam-x{width:48px;height:48px;flex:none;display:grid;place-items:center}
+.fam-x .ic{width:28px;height:28px}
+.fam-h{margin-top:18px}
+.fam-h summary{min-height:44px;font-weight:800;cursor:pointer;padding:8px 0}
+.fam-h p{margin-bottom:10px;font-size:15px}
+@media (orientation:landscape) and (min-width:760px){.salas{grid-template-columns:repeat(6,minmax(0,1fr))}.sala-t,.sala-t:last-child{grid-column:span 2}.sala-t:nth-child(4){grid-column:2/span 2}.sala-t:last-child{grid-column:4/span 2}.sala-t:last-child .s-foto{height:clamp(110px,17vh,190px)}}
+@media (orientation:landscape) and (max-height:520px){.sala{flex-direction:row;align-items:flex-start;justify-content:center;max-width:900px}.sala-esc{margin:0;width:max(215px,calc((100vh - 132px)*.833))}.sala-pie{flex:1}}
 /* Etiqueta de dificultad en preguntas y canciones */
 .dureza{display:inline-flex;align-items:center;gap:6px;align-self:center;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:800;line-height:1.3}
 .dureza i{font-style:normal;letter-spacing:1px}
@@ -908,6 +961,7 @@ dialog.simple{position:fixed;top:10px;left:0;right:0;z-index:45;box-shadow:0 0 0
         <div class="lista" id="lista"></div>
         <div class="para-padres">
           <button class="btn claro" data-a="puertaTiempo"><svg class="ic" aria-hidden="true"><use href="#i-reloj"/></svg>Tiempo de juego (padres)</button>
+          <button class="btn claro" data-a="puertaFamilia"><svg class="ic" aria-hidden="true"><use href="#i-casa"/></svg>Mi familia (padres)</button>
           <button class="btn claro" data-a="puertaCopia"><svg class="ic" aria-hidden="true"><use href="#i-bajar"/></svg><span id="t-copia">Copia de seguridad (padres)</span></button>
         </div>
         <p class="aviso" id="aviso" hidden>En esta vista no se puede guardar la partida: se perderá al cerrar o recargar. Para conservarla, abre el juego directamente en tu navegador.</p>
@@ -957,7 +1011,7 @@ dialog.simple{position:fixed;top:10px;left:0;right:0;z-index:45;box-shadow:0 0 0
             <path d="M63 180h7v13h-7zM72 176h6v17h-6zM80 181h8v12h-8z" fill="#B93549"/><path d="M209 178h7v15h-7zM218 182h6v11h-6zM226 176h9v17h-9z" fill="#4F7034"/>
           </svg><span>Escuela</span>
         </button>
-        <button class="zona z-casa" data-a="ir" data-p="cocina">
+        <button class="zona z-casa" data-a="ir" data-p="casa">
           <svg viewBox="0 0 300 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
             <ellipse cx="150" cy="246" rx="138" ry="11" fill="#5C8743"/>
             <circle class="humo" cx="222" cy="22" r="10" fill="#fff"/><circle class="humo" cx="232" cy="14" r="8" fill="#fff"/>
@@ -972,7 +1026,7 @@ dialog.simple{position:fixed;top:10px;left:0;right:0;z-index:45;box-shadow:0 0 0
             <path d="M88 160v46M66 183h44" stroke="#A8703F" stroke-width="4"/>
             <path d="M184 206h56v8h-56z" fill="#6B4226"/><path d="M197 190h30v16h-30z" fill="#D9A05B"/><path d="M195 184h34v8q-4 6-8 0-4 6-9 0-4 6-8 0-5 6-9 0z" fill="#F6C6CF"/><circle cx="212" cy="180" r="5" fill="#CF3F3B"/>
             <path d="M62 206h52v10H62z" fill="#A8582F"/><g fill="#E2738F"><circle cx="72" cy="203" r="6"/><circle cx="88" cy="202" r="6"/><circle cx="104" cy="203" r="6"/></g>
-          </svg><span>Cocina</span>
+          </svg><span>Casa</span>
         </button>
         <button class="zona z-huerto" data-a="ir" data-p="huerto">
           <svg viewBox="0 0 300 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
@@ -1157,6 +1211,20 @@ dialog.simple{position:fixed;top:10px;left:0;right:0;z-index:45;box-shadow:0 0 0
       <div id="z-cuerpo"></div>
     </section>
 
+    <section id="p-casa" class="pantalla" hidden>
+      <div class="cabeza"><button class="btn claro" data-a="ir" data-p="hub"><svg class="ic" aria-hidden="true"><use href="#i-volver"/></svg>Volver</button><h2 tabindex="-1">Casa</h2><div class="meta" id="casa-est"></div></div>
+      <div class="globo" id="g-casa"></div>
+      <div class="salas" id="salas"></div>
+    </section>
+
+    <section id="p-sala" class="pantalla" hidden>
+      <div class="cabeza"><button class="btn claro" data-a="ir" data-p="casa"><svg class="ic" aria-hidden="true"><use href="#i-volver"/></svg>Casa</button><h2 tabindex="-1" id="sala-tit"></h2><button class="btn claro" data-a="decorar"><svg class="ic" aria-hidden="true"><use href="#i-pincel"/></svg>Decorar</button></div>
+      <div class="sala">
+        <div class="sala-esc" id="sala-esc"></div>
+        <div class="sala-pie"><div class="globo" id="g-sala"></div><div id="sala-mas"></div></div>
+      </div>
+    </section>
+
     <section id="p-cocina" class="pantalla" hidden>
       <div class="cabeza" id="coc-cab"></div>
       <div id="coc-menu" class="cocina-menu">
@@ -1186,7 +1254,7 @@ dialog.simple{position:fixed;top:10px;left:0;right:0;z-index:45;box-shadow:0 0 0
     </section>
 
     <section id="p-cuarto" class="pantalla" hidden>
-      <div class="cabeza"><button class="btn claro" data-a="ir" data-p="cocina"><svg class="ic" aria-hidden="true"><use href="#i-volver"/></svg>Cocina</button><h2 tabindex="-1">Mi cuarto</h2></div>
+      <div class="cabeza"><button class="btn claro" data-a="sala" data-s="habitacion"><svg class="ic" aria-hidden="true"><use href="#i-volver"/></svg>Habitación</button><h2 tabindex="-1">Mis pegatinas</h2></div>
       <div class="cuarto">
         <div class="cu-mio">
           <div class="globo" id="g-cuarto"></div>
@@ -1252,7 +1320,7 @@ const pocoMovimiento=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-moti
    conservar este prefijo, o trasladar los datos como hace migrar(). */
 const PREFIJO='adibou_casa_v1_', VIEJO='juego_educativo_';
 const CLAVE=PREFIJO+'perfiles', CLAVE_SON=PREFIJO+'sonido', CLAVE_DIB=PREFIJO+'dibujos_', CLAVE_T=PREFIJO+'tiempo',
-  CLAVE_MIS=PREFIJO+'misterios', CLAVE_AUD=PREFIJO+'audio';
+  CLAVE_MIS=PREFIJO+'misterios', CLAVE_AUD=PREFIJO+'audio',CLAVE_FAM=PREFIJO+'familia';
 let puedeGuardar=true;
 function leer(k){try{return localStorage.getItem(k);}catch(e){puedeGuardar=false;return null;}}
 function escribir(k,v){try{pon(k,v);return true;}catch(e){puedeGuardar=false;return false;}}
@@ -1344,6 +1412,7 @@ function reponer(){
     escribir(CLAVE,s);
     if(leer(CLAVE_MIS)===null&&Array.isArray(d.misterios))escribir(CLAVE_MIS,JSON.stringify(d.misterios));
     if(leer(CLAVE_T)===null&&d.tiempo)escribir(CLAVE_T,JSON.stringify(d.tiempo));
+    if(leer(CLAVE_FAM)===null&&d.familia)escribir(CLAVE_FAM,JSON.stringify(d.familia));
     objeto(d.dibujos)===d.dibujos&&l.forEach(p=>{if(d.dibujos[p.id]&&leer(CLAVE_DIB+p.id)===null)escribir(CLAVE_DIB+p.id,JSON.stringify(d.dibujos[p.id]));});
     repuesta=cuando(d)||'fecha desconocida';
     return s;
@@ -1413,6 +1482,73 @@ const RECETAS={
   brownie:{n:'Brownie',el:'el brownie',del:'del brownie',fin:'¡Brownie terminado!',ole:'¡Qué brownie tan rico',cremas:['vainilla','rosa','choco'],base:{huevo:2,leche:1,miel:1}}
 };
 const VIDAS=3,CADA_PREMIO=5;
+/* Una estrella por cada 10 aciertos seguidos y por cada 20 en total */
+const RACHA_ESTRELLA=10,ACIERTOS_ESTRELLA=20;
+/* ---------- La Casa: cinco estancias y sus muebles ----------
+   Cada escena mide 400 x 480. Los muebles quedan por encima de y=350; la franja de
+   abajo es para la familia, así que nadie tapa nada.
+   Los precios y los ids de MUEBLES se guardan en las partidas: no cambiar los ids. */
+const SALAS={cocina:'Cocina',habitacion:'Habitación',bano:'Baño',jardin:'Jardín',salon:'Salón'};
+const EN_SALA={cocina:'en la cocina',habitacion:'en la habitación',bano:'en el baño',jardin:'en el jardín',salon:'en el salón'};
+/* Franjas del día de la familia: siempre las mismas horas */
+const franjaDe=h=>h>=6&&h<10?0:h>=10&&h<14?1:h>=14&&h<18?2:h>=18&&h<22?3:4;
+const franjaHoy=()=>franjaDe(new Date().getHours());
+const CIELOS=['#BFE3EC','#A9D9E8','#C9E4DF','#F2B98A','#2B3A5E'];
+const astro=(f,x,y,s)=>`<use href="#i-${f===4?'luna':'sol'}" x="${x}" y="${y}" width="${s}" height="${s}"/>${f===4?`<g fill="#FFE9A8"><circle cx="${x-14}" cy="${y+10}" r="2"/><circle cx="${x-26}" cy="${y+26}" r="1.6"/><circle cx="${x-6}" cy="${y+36}" r="1.6"/></g>`:''}`;
+const ventana=(x,y,w,h,f)=>`<path d="M${x} ${y}h${w}v${h}h-${w}z" fill="${CIELOS[f]}"/>${astro(f,x+w-36,y+8,28)}<path d="M${x} ${y+h*.72}q${w*.3} -16 ${w*.55} -4t${w*.45} -2v${h*.28+6}h-${w}z" fill="${f===4?'#46644A':'#98C077'}"/>
+  <path d="M${x} ${y}h${w}v${h}h-${w}zM${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}" fill="none" stroke="#FFF6DD" stroke-width="6"/><path d="M${x-7} ${y+h+2}h${w+14}v9h-${w+14}z" fill="#C08A52"/>`;
+const suelo=(c,l)=>`<path d="M0 300h400v180H0z" fill="${c}"/><path d="M0 300h400M0 336h400M0 376h400M0 422h400M90 300l-22 36M240 300l8 36M160 336l-10 40M320 336l20 40M60 376l-20 46M230 376l4 46M300 422l14 58M120 422l-20 58" stroke="${l}" stroke-width="2.500"/><path d="M0 290h400v11H0z" fill="#FFF6DD"/>`;
+const FONDOS={
+  cocina:f=>`<path d="M0 0h400v300H0z" fill="#D5E9E4"/>${ventana(152,56,84,74,f)}${suelo('#D9A871','#BC8950')}
+    <path d="M14 122h58v200H14z" fill="#F3F1E6" stroke="#B9C4C0" stroke-width="3"/><path d="M14 188h58" stroke="#B9C4C0" stroke-width="3"/><path d="M62 146v28M62 202v42" stroke="#8FA5AC" stroke-width="5" stroke-linecap="round"/><use href="#i-corazon" x="24" y="136" width="18" height="18"/>
+    <path d="M76 226h88v96H76z" fill="#8FB59A"/><path d="M72 216h96v12H72z" fill="#9C6636"/><path d="M84 240h72v44H84z" fill="#34435A"/><path d="M90 246h60v32H90z" fill="#F4B932" opacity=".55"/><g fill="#FFF6DD"><circle cx="92" cy="302" r="5"/><circle cx="112" cy="302" r="5"/><circle cx="132" cy="302" r="5"/><circle cx="150" cy="302" r="5"/></g>
+    <path d="M94 192h48v18q0 6-6 6h-36q-6 0-6-6z" fill="#C65A3E"/><path d="M90 192h56M146 200h14" stroke="#8A3A28" stroke-width="5" stroke-linecap="round"/>
+    <path d="M14 78h112v8H14z" fill="#9C6636"/><use href="#i-taza" x="22" y="48" width="30" height="32"/><path d="M62 52h18v26H62z" fill="#EBB03C"/><path d="M60 47h22v7H60z" fill="#6B4226"/><path d="M92 58h22v20H92z" fill="#F3B5C2"/><path d="M90 52h26v7H90z" fill="#6B4226"/>`,
+  habitacion:f=>`<path d="M0 0h400v300H0z" fill="#E6DDF0"/><g fill="#FFF6DD" opacity=".7">${[[30,30],[92,72],[168,26],[236,84],[372,34],[356,110],[30,150],[214,154]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g>${ventana(88,60,96,80,f)}${suelo('#D2A06C','#B28250')}
+    <path d="M250 74h96v8h-96z" fill="#9C6636"/><use href="#i-pelota" x="254" y="42" width="32" height="32"/><path d="M294 46h9v28h-9z" fill="#B93549"/><path d="M304 42h8v32h-8z" fill="#4F7034"/><path d="M313 48h10v26h-10z" fill="#2F6C86"/><path d="M324 44h8v30h-8z" fill="#EBB03C"/>
+    <ellipse cx="200" cy="330" rx="74" ry="15" fill="#8FB5C9"/><ellipse cx="200" cy="330" rx="48" ry="9" fill="#FFF6DD"/>`,
+  bano:f=>`<path d="M0 0h400v300H0z" fill="#CFE6EA"/><path d="M0 60h400M0 120h400M0 180h400M0 240h400M50 0v300M100 0v300M150 0v300M200 0v300M250 0v300M300 0v300M350 0v300" stroke="#fff" stroke-width="3" opacity=".7"/>${ventana(262,46,84,70,f)}
+    <path d="M0 300h400v180H0z" fill="#E9E2D0"/><path d="M0 340h400M0 390h400M0 445h400M80 300l-34 180M160 300l-14 180M240 300l14 180M320 300l34 180" stroke="#CFC5AC" stroke-width="2.500"/><path d="M0 291h400v10H0z" fill="#8CC3D4"/>
+    <ellipse cx="58" cy="118" rx="36" ry="46" fill="#fff" stroke="#C08A52" stroke-width="7"/><ellipse cx="58" cy="118" rx="29" ry="39" fill="#DDF1F4"/><path d="M42 118l22-26M50 132l26-30" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <path d="M46 226h24v98H46z" fill="#E4ECEC"/><path d="M12 202h92q0 34-34 34H46q-34 0-34-34z" fill="#fff" stroke="#B9C9C9" stroke-width="3"/><path d="M58 202v-16h16" stroke="#8FA5AC" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M246 252h146q0 66-34 66h-78q-34 0-34-66z" fill="#fff" stroke="#B9C9C9" stroke-width="3"/><path d="M238 244h160v12H238z" fill="#F2F7F7" stroke="#B9C9C9" stroke-width="3"/><path d="M272 318l-6 12M368 318l6 12" stroke="#C08A52" stroke-width="7" stroke-linecap="round"/><g fill="#fff" stroke="#BFE3EC" stroke-width="2"><circle cx="282" cy="238" r="10"/><circle cx="298" cy="232" r="13"/><circle cx="316" cy="238" r="10"/></g><path d="M338 240q0-14 14-14-2-12 9-12 9 0 9 9l7 2-7 4q0 11-12 11z" fill="#F7C948"/><circle cx="363" cy="221" r="1.800" fill="#2F2A28"/>`,
+  jardin:f=>`<path d="M0 0h400v300H0z" fill="${CIELOS[f]}"/>${astro(f,322,16,54)}${f<4?'<use href="#i-nube" x="40" y="10" width="84" height="70"/><use href="#i-nube" x="196" y="22" width="66" height="54"/>':''}
+    <path d="M0 150q90-54 190-20t210-14v120H0z" fill="${f===4?'#5D7F63':'#B4D3A0'}"/><use href="#i-arbol" x="-22" y="70" width="104" height="120"/><use href="#i-arbol" x="346" y="82" width="84" height="98"/>
+    <path d="M0 184h400M0 206h400" stroke="#D7A568" stroke-width="7"/><path d="${[6,46,86,126,166,206,246,286,326,366].map(x=>`M${x} 216v-44l10-10 10 10v44z`).join('')}" fill="#F1DDB4"/>
+    <path d="M0 212h400v268H0z" fill="${f===4?'#5E8A56':'#8DBB62'}"/><path d="M0 330q200-22 400 0v150H0z" fill="${f===4?'#6B9560':'#9AC873'}"/><g fill="#fff" opacity=".85"><circle cx="24" cy="244" r="4"/><circle cx="206" cy="256" r="4"/><circle cx="384" cy="250" r="4"/><circle cx="188" cy="338" r="4"/></g>`,
+  salon:f=>`<path d="M0 0h400v300H0z" fill="#F3E1BE"/><path d="M40 0v300M120 0v300M200 0v300M280 0v300M360 0v300" stroke="#EBD3A4" stroke-width="16"/>${ventana(20,52,92,88,f)}${suelo('#C99860','#A97B45')}
+    <path d="M10 44h112v10H10z" fill="#C65A3E"/><path d="M12 52q16 50 0 100h16q8-54 2-100zM120 52q-16 50 0 100h-16q-8-54-2-100z" fill="#D9745A"/>
+    <ellipse cx="200" cy="338" rx="150" ry="18" fill="#A93F4C"/><ellipse cx="200" cy="338" rx="118" ry="12" fill="#EBB03C"/><ellipse cx="200" cy="338" rx="92" ry="8" fill="#A93F4C"/>`
+};
+const silla=(x,y,c,o)=>`<path d="M${x+5} ${y+56}v34M${x+39} ${y+56}v34" stroke="${o}" stroke-width="7" stroke-linecap="round"/><path d="M${x+2} ${y}h40v52H${x+2}z" fill="${c}" stroke="${o}" stroke-width="4" stroke-linejoin="round"/><path d="M${x+15} ${y+4}v44M${x+29} ${y+4}v44" stroke="${o}" stroke-width="3"/><path d="M${x-2} ${y+48}h48v12h-48z" fill="${o}"/>`;
+const pie=(x,y,h,c)=>`<path d="M${x} ${y+34}v${h-34}" stroke="#6B4226" stroke-width="5"/><path d="M${x-16} ${y+h}h32" stroke="#6B4226" stroke-width="8" stroke-linecap="round"/><path d="M${x-13} ${y}h26l12 36h-50z" fill="${c}"/><path d="M${x-25} ${y+36}h50" stroke="#FFF6DD" stroke-width="4"/>`;
+const butaca=(x,y)=>`<path d="M${x+10} ${y+88}v10M${x+66} ${y+88}v10" stroke="#6B4226" stroke-width="7" stroke-linecap="round"/><rect x="${x+8}" y="${y}" width="60" height="70" rx="18" fill="#D99A2B"/><rect x="${x+14}" y="${y+46}" width="48" height="30" rx="8" fill="#F1C35E"/><rect x="${x}" y="${y+34}" width="18" height="56" rx="9" fill="#C68720"/><rect x="${x+58}" y="${y+34}" width="18" height="56" rx="9" fill="#C68720"/><path d="M${x+12} ${y+74}h52v16H${x+12}z" fill="#D99A2B"/>`;
+const sombrilla=(x,y,h,r,c)=>`<path d="M${x} ${y}v${h}" stroke="#A8703F" stroke-width="6" stroke-linecap="round"/><path d="M${x-r} ${y+r*.62}Q${x-r*.8} ${y-6} ${x} ${y-8}Q${x+r*.8} ${y-6} ${x+r} ${y+r*.62}z" fill="${c}"/><path d="M${x-r*.36} ${y+r*.62}Q${x-r*.3} ${y+4} ${x} ${y-8}Q${x+r*.3} ${y+4} ${x+r*.36} ${y+r*.62}z" fill="#FFF6DD"/><circle cx="${x}" cy="${y-9}" r="4" fill="#A8703F"/>`;
+/* s: estancia; n: nombre; a: con artículo; c: precio; v: recuadro para verlo suelto; d: dibujo.
+   Van en orden de fondo a frente. */
+const MUEBLES={
+  c_lampara:{s:'cocina',n:'Lámpara de cocina',a:'la lámpara de cocina',c:8,v:[234,0,92,104],d:'<path d="M280 0v52" stroke="#6B4226" stroke-width="4"/><path d="M262 50h36l22 38h-80z" fill="#C65A3E"/><path d="M240 88h80" stroke="#8A3A28" stroke-width="5" stroke-linecap="round"/><path d="M268 91a12 9 0 0 0 24 0z" fill="#FFE08A"/>'},
+  c_sillas:{s:'cocina',n:'Sillas de cocina',a:'las sillas de cocina',c:12,v:[176,214,210,120],d:silla(184,232,'#F6DDA4','#A8582F')+silla(334,232,'#F6DDA4','#A8582F')},
+  c_mesa:{s:'cocina',n:'Mesa de cocina',a:'la mesa de cocina',c:18,v:[212,196,136,150],d:'<path d="M232 270v72M330 270v72" stroke="#8A5A34" stroke-width="10" stroke-linecap="round"/><path d="M218 258h126v16H218z" fill="#B97F48"/><path d="M224 256h114v20l-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-18-8z" fill="#D8434E"/><path d="M224 262h114" stroke="#FFF6DD" stroke-width="4" stroke-dasharray="9 9"/><path d="M260 238h42q0 18-14 18h-14q-14 0-14-18z" fill="#4A93AE"/><use href="#i-manzana" x="262" y="216" width="22" height="22"/><use href="#i-manzana" x="280" y="218" width="22" height="22"/>'},
+  h_cama:{s:'habitacion',n:'Cama',a:'la cama',c:25,v:[2,176,222,172],d:'<path d="M12 196q0-12 12-12h16q12 0 12 12v146H12zM196 244q0-10 10-10h4q10 0 10 10v98h-24z" fill="#9C6636"/><path d="M40 262h160v56H40z" fill="#FFF6DD"/><rect x="46" y="240" width="54" height="32" rx="14" fill="#fff" stroke="#D9D0BC" stroke-width="3"/><path d="M92 262q8-14 24-14h64q18 0 20 16v56H92z" fill="#4A93AE"/><path d="M92 262q4-10 14-12v70H92z" fill="#BFE3EC"/><use href="#i-estrella" x="120" y="270" width="26" height="26"/><use href="#i-estrella" x="160" y="280" width="26" height="26"/><path d="M40 316h160v12H40z" fill="#7A4B2A"/>'},
+  h_mesa:{s:'habitacion',n:'Mesa de estudio',a:'la mesa de estudio',c:18,v:[232,206,164,140],d:'<path d="M250 256v84M382 256v84" stroke="#7A4B2A" stroke-width="10" stroke-linecap="round"/><path d="M338 254h48v56h-48z" fill="#B97F48"/><path d="M338 282h48" stroke="#7A4B2A" stroke-width="3"/><g fill="#F7C948"><circle cx="362" cy="268" r="4"/><circle cx="362" cy="296" r="4"/></g><path d="M238 244h154v14H238z" fill="#9C6636"/><path d="M262 236q14-8 28 0 14-8 28 0v8h-56z" fill="#fff" stroke="#8FA5AC" stroke-width="2"/><path d="M290 236v8" stroke="#8FA5AC" stroke-width="2"/>'},
+  h_silla:{s:'habitacion',n:'Silla de estudio',a:'la silla de estudio',c:12,v:[262,238,64,112],d:silla(270,252,'#7DAA57','#3B6637')},
+  h_lampara:{s:'habitacion',n:'Lámpara de escritorio',a:'la lámpara de escritorio',c:8,v:[324,168,76,82],sobre:['h_mesa',88],d:'<path d="M346 242h34" stroke="#8A2C38" stroke-width="7" stroke-linecap="round"/><path d="M363 240l10-28-22-20" stroke="#B93549" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M356 180l-28 12 16 20z" fill="#B93549"/><path d="M329 194l13 17-9 4q-8-8-4-21z" fill="#FFE08A"/>'},
+  b_armario:{s:'bano',n:'Armario de baño',a:'el armario de baño',c:16,v:[108,130,78,204],d:'<path d="M116 142h62v178h-62z" fill="#C08A52" stroke="#8A5A34" stroke-width="4"/><path d="M122 148h50v60h-50z" fill="#7A4B2A"/><path d="M122 176h50" stroke="#C08A52" stroke-width="5"/><path d="M126 160h20v14h-20z" fill="#F3B5C2"/><path d="M148 156h18v18h-18z" fill="#8CC3D4"/><path d="M126 190h40v16h-40z" fill="#FFF6DD"/><path d="M126 198h40" stroke="#EBB03C" stroke-width="3"/><path d="M147 214v100" stroke="#8A5A34" stroke-width="3"/><circle cx="140" cy="262" r="4" fill="#F7C948"/><circle cx="154" cy="262" r="4" fill="#F7C948"/>'},
+  b_alfombra:{s:'bano',n:'Alfombra para los pies',a:'la alfombra para los pies',c:8,v:[252,322,136,32],d:'<rect x="258" y="328" width="124" height="22" rx="10" fill="#E2738F"/><rect x="266" y="333" width="108" height="12" rx="6" fill="#F6C6CF"/>'},
+  b_taburete:{s:'bano',n:'Taburete',a:'el taburete',c:10,v:[182,248,66,100],d:'<path d="M200 278l-8 62M230 278l8 62M196 314h38" stroke="#7A4B2A" stroke-width="7" stroke-linecap="round"/><rect x="188" y="264" width="54" height="16" rx="8" fill="#EBB03C"/><path d="M200 252h30v12h-30z" fill="#8CC3D4"/><path d="M200 258h30" stroke="#fff" stroke-width="3"/>'},
+  s_cuadros:{s:'salon',n:'Cuadros',a:'los cuadros',c:10,v:[278,34,118,124],d:'<path d="M286 44h54v44h-54z" fill="#BFE3EC" stroke="#8A5A34" stroke-width="6"/><path d="M289 78q14-18 26-6 10-10 22 2v11h-48z" fill="#7DAA57"/><circle cx="327" cy="58" r="6" fill="#F7C948"/><path d="M350 58h38v50h-38z" fill="#FFF6DD" stroke="#C65A3E" stroke-width="6"/><use href="#i-flor" x="355" y="66" width="28" height="34"/><path d="M294 102h44v44h-44z" fill="#F6DDA4" stroke="#3B6637" stroke-width="6"/><use href="#i-corazon" x="303" y="111" width="26" height="26"/>'},
+  s_tele:{s:'salon',n:'Televisión',a:'la televisión',c:22,v:[126,72,152,110],d:'<rect x="134" y="82" width="136" height="86" rx="8" fill="#2F3B4A"/><path d="M142 90h120v68H142z" fill="#8CC3D4"/><path d="M142 134q30-22 60-6t60-4v34H142z" fill="#7DAA57"/><use href="#i-conejo" x="160" y="106" width="42" height="42"/><circle cx="238" cy="106" r="9" fill="#F7C948"/><circle cx="202" cy="163" r="2" fill="#D8434E"/>'},
+  s_lamparas:{s:'salon',n:'Lámparas de salón',a:'las lámparas de salón',c:12,v:[-8,170,72,164],d:pie(28,176,150,'#7F6399')+pie(372,176,150,'#7F6399')},
+  s_butacas:{s:'salon',n:'Sillas o butacas',a:'las butacas',c:16,v:[14,226,92,112],d:butaca(22,234)+butaca(302,234)},
+  s_sofa:{s:'salon',n:'Sofá',a:'el sofá',c:28,v:[100,206,200,134],d:'<path d="M122 326v10M278 326v10" stroke="#6B4226" stroke-width="8" stroke-linecap="round"/><rect x="118" y="218" width="164" height="80" rx="20" fill="#4F8A78"/><path d="M200 224v60" stroke="#3B6E5F" stroke-width="4"/><rect x="126" y="270" width="73" height="34" rx="10" fill="#6BA894"/><rect x="201" y="270" width="73" height="34" rx="10" fill="#6BA894"/><path d="M120 300h160v28H120z" fill="#4F8A78"/><rect x="106" y="254" width="24" height="74" rx="12" fill="#3B6E5F"/><rect x="270" y="254" width="24" height="74" rx="12" fill="#3B6E5F"/><rect x="138" y="244" width="32" height="32" rx="8" fill="#EBB03C" transform="rotate(-10 154 260)"/>'},
+  j_castillo:{s:'jardin',n:'Castillo de fantasía',a:'el castillo de fantasía',c:50,v:[136,56,148,190],d:'<path d="M146 128h36v108h-36zM238 128h36v108h-36z" fill="#C9B6DD"/><path d="M176 156h68v80h-68z" fill="#DCCDEA"/><path d="M176 156v-12h12v12h10v-12h12v12h10v-12h12v12h12v-12h0v24h-68z" fill="#DCCDEA"/><path d="M192 106h36v52h-36z" fill="#C9B6DD"/><path d="M140 130l24-44 24 44zM232 130l24-44 24 44z" fill="#E2738F"/><path d="M186 108l24-42 24 42z" fill="#7F6399"/><path d="M210 66V48l16 7-16 7" fill="#F7C948" stroke="#8A5A10" stroke-width="2"/><path d="M196 236v-28a14 14 0 0 1 28 0v28z" fill="#7A4B2A"/><g fill="#7F6399"><path d="M158 160a6 6 0 0 1 12 0v16h-12zM250 160a6 6 0 0 1 12 0v16h-12zM204 126a6 6 0 0 1 12 0v14h-12z"/></g><path d="M146 200h36M238 200h36" stroke="#B7A0D0" stroke-width="3"/>'},
+  j_porteria:{s:'jardin',n:'Portería de fútbol',a:'la portería de fútbol',c:24,v:[284,162,114,96],d:'<path d="M296 176h92l-10 60h-72z" fill="#ffffff55"/><path d="M308 176l4 60M322 176l2 60M336 176v60M350 176v60M364 176l-4 60M378 176l-6 60M296 192h90M298 208h86M300 222h82" stroke="#fff" stroke-width="1.800"/><path d="M294 248v-74h96v74" stroke="#fff" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/><use href="#i-pelota" x="308" y="230" width="24" height="24"/>'},
+  j_piscina:{s:'jardin',n:'Piscina',a:'la piscina',c:35,v:[202,250,198,102],d:'<ellipse cx="301" cy="304" rx="94" ry="42" fill="#FFF6DD"/><ellipse cx="301" cy="302" rx="82" ry="33" fill="#4FB3D0"/><path d="M240 298q10-7 20 0t20 0M300 314q10-7 20 0t20 0M318 290q8-6 16 0t16 0" stroke="#DDF4FA" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="276" cy="312" r="13" fill="none" stroke="#D8434E" stroke-width="8"/><circle cx="276" cy="312" r="13" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="10 10"/><path d="M366 304v-34q0-8 8-8M384 304v-34q0-8 8-8M366 284h18" stroke="#8FA5AC" stroke-width="5" fill="none" stroke-linecap="round"/>'},
+  j_sillas:{s:'jardin',n:'Sillas de jardín',a:'las sillas de jardín',c:12,v:[2,244,190,104],d:silla(8,254,'#BFE3EC','#2F6C86')+silla(142,254,'#BFE3EC','#2F6C86')},
+  j_sombrillas:{s:'jardin',n:'Sombrillas',a:'las sombrillas',c:15,v:[28,166,146,178],d:sombrilla(98,182,154,66,'#D8434E')+sombrilla(214,246,62,24,'#EBB03C')},
+  j_mesa:{s:'jardin',n:'Mesa de jardín',a:'la mesa de jardín',c:18,v:[44,262,108,86],d:'<path d="M74 298l-8 44M122 298l8 44" stroke="#2F6C86" stroke-width="7" stroke-linecap="round"/><ellipse cx="98" cy="296" rx="46" ry="11" fill="#fff" stroke="#2F6C86" stroke-width="4"/><path d="M76 276h14l-2 18h-10z" fill="#F4B932"/><path d="M106 276h14l-2 18h-10z" fill="#E2738F"/><path d="M85 276l4-8M115 276l4-8" stroke="#3B6637" stroke-width="3"/>'}
+};
 /* Cuántas preguntas recuerda cada perfil por materia y nivel */
 const MAX_VISTAS=150;
 /* Canciones propias: cuántas por niño y cuántas notas tiene cada una */
@@ -1547,6 +1683,8 @@ function perfilBase(){
     canciones:[],
     /* vistas: por materia y nivel, resumen de las preguntas que ya han salido, de más antigua a más reciente */
     vistas:{},
+    /* mueblesComprados: id del mueble, con 1 si está colocado y 0 si está guardado */
+    mueblesComprados:{},estrellasGanadasHoy:0,fechaEstrellasHoy:'',aciertosParaEstrella:0,rachaParaEstrella:0,
     instr:['piano'],
     /* record: segundos del caso más rápido; 0 si todavía no hay */
     logros:{cosechas:0,cuidados:0,quesos:0,rachas:0,escapes:0,casos:0,record:0,canciones:0,fiestas:0}};
@@ -1576,6 +1714,11 @@ function normaliza(p){
   /* Los contadores siempre son números, aunque el archivo esté retocado */
   ['estrellas','semillas','regaloAnio','vidas','racha','cuentaSem'].forEach(k=>q[k]=num(q[k]));
   q.vidas=Math.min(VIDAS,q.vidas);
+  ['estrellasGanadasHoy','aciertosParaEstrella','rachaParaEstrella'].forEach(k=>q[k]=num(p[k]));
+  q.aciertosParaEstrella=Math.min(ACIERTOS_ESTRELLA-1,q.aciertosParaEstrella);q.rachaParaEstrella=Math.min(RACHA_ESTRELLA-1,q.rachaParaEstrella);
+  q.fechaEstrellasHoy=typeof p.fechaEstrellasHoy==='string'?p.fechaEstrellasHoy:'';
+  const mc=objeto(p.mueblesComprados);q.mueblesComprados={};
+  for(const k in mc)if(MUEBLES[k])q.mueblesComprados[k]=mc[k]?1:0;
   ['racha','cuentaSem'].forEach(k=>q[k]=Math.min(CADA_PREMIO-1,q[k]));
   const sd=objeto(p.semDia),an=objeto(p.animales);
   q.semDia={d:String(sd.d||''),n:num(sd.n)};
@@ -1740,7 +1883,7 @@ if(HUELLA!==leer(CLAVE_HUE)&&!recuperar){
     crudos.forEach(p=>{const o=json(CLAVE_DIB+p.id);if(o)dibujos[p.id]=o;});
     if(vieja&&JSON.stringify(vieja.perfiles)!==JSON.stringify(crudos))guardaAuto('previa2',sinDibujos(vieja));
     ok=guardaAuto('previa',{app:'casa-del-jardin',version:VERSION_COPIA,auto:true,fecha:iso(new Date()),hora:Date.now(),perfiles:crudos,
-      tiempo:json(CLAVE_T),sonido,dibujos,misterios:json(CLAVE_MIS)});
+      tiempo:json(CLAVE_T),sonido,dibujos,misterios:json(CLAVE_MIS),familia:json(CLAVE_FAM)});
   }
   if(ok)escribir(CLAVE_HUE,HUELLA);
 }
@@ -1847,15 +1990,16 @@ function cerrar(){adulto=false;if(modal.open)modal.close();}
 
 /* ---------- Tiempo de juego y descanso ---------- */
 const FRANJAS={manana:['Por la mañana',360,720],mediodia:['A mediodía',720,960],tarde:['Por la tarde',960,1260],noche:['Por la noche',1260,360]};
-const LIMITES=[0,15,30,45,60,90,120,180],CADA=[0,2,3,4,5,6,8,12],SEMDIA=[3,5,10,15];
+const LIMITES=[0,15,30,45,60,90,120,180],CADA=[0,2,3,4,5,6,8,12],SEMDIA=[3,5,10,15],ESTDIA=[0,1,2,3,5,10];
 /* Devuelve unos ajustes completos y válidos a partir de lo guardado o de una copia */
 function leeTiempo(d){
-  const t={cfg:{limite:0,cada:0,cuenta:'nino',semillas:5,franjas:{},propia:{si:false,de:'14:00',a:'16:00'}},uso:{},permiso:0};
+  const t={cfg:{limite:0,cada:0,cuenta:'nino',semillas:5,limiteEstrellasDiario:0,franjas:{},propia:{si:false,de:'14:00',a:'16:00'}},uso:{},permiso:0};
   d=d||{};
   const c=d.cfg||{},f=c.franjas||{},pr=c.propia||{},u=d.uso&&typeof d.uso==='object'?d.uso:{};
   if(LIMITES.includes(c.limite))t.cfg.limite=c.limite;
   if(CADA.includes(c.cada))t.cfg.cada=c.cada;
   if(SEMDIA.includes(c.semillas))t.cfg.semillas=c.semillas;
+  if(ESTDIA.includes(c.limiteEstrellasDiario))t.cfg.limiteEstrellasDiario=c.limiteEstrellasDiario;
   if(c.cuenta==='todos')t.cfg.cuenta='todos';
   for(const k in FRANJAS)if(f[k])t.cfg.franjas[k]=true;
   t.cfg.propia.si=!!pr.si;
@@ -1977,7 +2121,7 @@ function pintaDescanso(b){
 /* ---------- Navegación ---------- */
 let yo=null,pantalla='';
 function ir(p){
-  callar();
+  callar();famCalla();
   zo=null;
   pararMel();mu=null;co=null;
   if(p==='perfiles')yo=null;
@@ -1988,7 +2132,7 @@ function ir(p){
   $('#barra').hidden=fuera;
   ({perfiles:verPerfiles,descanso:verDescanso,hub:verHub,escuela:()=>{materia=null;ej=null;verEscuela();},huerto:verHuerto,
     granja:verGranja,zombis:verZombis,casos:()=>{caso=null;rank='';verCasos();},musica:verMusica,fiesta:verFiesta,
-    cocina:()=>{receta=null;verCocina();},cuarto:()=>{cuSel=null;verCuarto();},arte:()=>{hoja=null;verArte();}})[p]();
+    cocina:()=>{receta=null;verCocina();},cuarto:()=>{cuSel=null;verCuarto();},arte:()=>{hoja=null;verArte();},casa:verCasa,sala:()=>verSala()})[p]();
   if(yo&&!fuera)barra();
   enfocar(p);
 }
@@ -2002,6 +2146,7 @@ function barra(){
     <div class="cont" role="img" aria-label="Vidas: ${yo.vidas} de ${VIDAS}">${ic('corazon')}${yo.vidas}</div>
     <div class="cont" role="img" aria-label="Semillas: ${yo.semillas}">${ic('semilla')}${yo.semillas}</div>
     <div class="cont" role="img" aria-label="Cosecha: ${f}">${ic('manzana')}${f}</div>
+    <button class="cont" data-a="ir" data-p="casa" aria-label="Estrellas: ${yo.estrellas}. Ir a la casa">${ic('estrella')}${yo.estrellas}</button>
     <button class="cont" data-a="album" aria-label="Pegatinas: ${pg}. Ver álbum">${ic('pegatina')}${pg}</button>
     <button class="redondo" data-a="sonido" aria-label="${sonido?'Silenciar sonidos':'Activar sonidos'}">${ic(sonido?'sonido':'mudo')}</button>
     <button class="redondo" data-a="puerta" aria-label="Zona de padres">${ic('tuerca')}</button>`;
@@ -3131,11 +3276,37 @@ function semHoy(){
   return yo.semDia;
 }
 const topeSem=()=>semHoy().n>=tiempo.cfg.semillas;
+/* Estrellas de hoy. Cambian a cero con la fecha del dispositivo */
+function estHoy(){
+  const h=iso(new Date());
+  if(yo.fechaEstrellasHoy!==h){yo.fechaEstrellasHoy=h;yo.estrellasGanadasHoy=0;}
+  return yo.estrellasGanadasHoy;
+}
+const topeEst=()=>tiempo.cfg.limiteEstrellasDiario>0&&estHoy()>=tiempo.cfg.limiteEstrellasDiario;
+/* Da hasta n estrellas sin pasar del límite del día. Devuelve cuántas ha dado */
+function daEstrellas(n){
+  const l=tiempo.cfg.limiteEstrellasDiario,d=l?Math.max(0,Math.min(n,l-estHoy())):n;
+  estHoy();yo.estrellas+=d;yo.estrellasGanadasHoy+=d;return d;
+}
+/* Suma uno al contador de 20. Con el límite del día alcanzado, los contadores esperan */
+function sumaActividad(){
+  if(topeEst())return 0;
+  if(++yo.aciertosParaEstrella<ACIERTOS_ESTRELLA)return 0;
+  yo.aciertosParaEstrella=0;return daEstrellas(1);
+}
+const TOPE_EST='¡Has conseguido todas tus estrellas de hoy! Vuelve mañana para ganar más.';
+/* Cosechar y cuidar animales también cuentan. Añade al globo lo que se haya ganado */
+function actividadFuera(g){
+  if(!sumaActividad())return;
+  const d=$('#'+g+' .dice');
+  if(d)d.insertAdjacentHTML('beforeend',`<div style="display:flex;align-items:center;gap:8px">${ic('estrella')}<b>¡Ganas una estrella!${topeEst()?' Ya tienes todas las de hoy.':''}</b></div>`);
+  son.fiesta();confeti(60);
+}
 function meta(){
-  const m=$('#meta'),t=topeSem();
+  const m=$('#meta'),t=topeSem(),te=topeEst();
   m.setAttribute('role','img');
-  m.setAttribute('aria-label',(t?'Semillas de hoy completas':`${yo.cuentaSem} de 5 para una semilla`)+`. ${yo.racha} seguidas de 5 para una vida`);
-  m.innerHTML=`<span class="cont">${ic('semilla')}${t?'✓':yo.cuentaSem+'/5'}</span><span class="cont">${ic('corazon')}${yo.racha}/5</span>`;
+  m.setAttribute('aria-label',(t?'Semillas de hoy completas':`${yo.cuentaSem} de 5 para una semilla`)+`. ${yo.racha} seguidas de 5 para una vida. `+(te?TOPE_EST:`${yo.aciertosParaEstrella} de 20 aciertos para una estrella, o ${yo.rachaParaEstrella} seguidos de 10`));
+  m.innerHTML=`<span class="cont">${ic('semilla')}${t?'✓':yo.cuentaSem+'/5'}</span><span class="cont">${ic('corazon')}${yo.racha}/5</span><span class="cont">${ic('estrella')}${te?'✓':yo.aciertosParaEstrella+'/20'}</span>`;
 }
 function nuevoEj(){
   const n=nivel(yo),r=yo.ritmo[materia].n;
@@ -3228,7 +3399,7 @@ function verGlobo(){
   g.scrollIntoView({behavior:pocoMovimiento()?'auto':'smooth',block:cabe?'end':'start'});
 }
 function fallo(){
-  ej.fallos++;yo.racha=0;guardar();meta();son.casi();
+  ej.fallos++;yo.racha=0;yo.rachaParaEstrella=0;guardar();meta();son.casi();
   globo('g-ej',`<b>¡Casi lo tienes, ${esc(yo.nombre)}! Prueba de nuevo.</b><div>${ej.pista}</div>`);
   verGlobo();
   if(ej.n===1&&sonido)hablar('¡Casi lo tienes! '+ej.vp);
@@ -3242,34 +3413,42 @@ function acierto(){
   ej.hecho=true;callar();
   const h=yo.historial[materia],r=yo.ritmo[materia];
   /* Las difíciles dan estrellas de más si se aciertan a la primera */
-  const extra=ej.fallos?0:ej.reto||0,antes=yo.estrellas;
-  h.hechos++;yo.estrellas+=1+extra;
+  h.hechos++;
+  const extra=ej.fallos?0:daEstrellas(ej.reto||0),reto=!ej.fallos&&ej.reto;
   const linea=(i,t)=>`<div style="display:flex;align-items:center;gap:8px">${ic(i)}<span>${t}</span></div>`;
-  let gana,bonus=extra?linea('estrella',`<b>¡${extra>1?'Era muy difícil':'Era difícil'} y lo has clavado!</b> ${plural(extra,'estrella','estrellas')} de regalo.`):'';
+  let gana,bonus=reto?linea('estrella',`<b>¡${reto>1?'Era muy difícil':'Era difícil'} y lo has clavado!</b>${extra?` ${plural(extra,'estrella','estrellas')} de regalo.`:''}`):'';
+  let est='',sumadas=0;
   /* Semilla: cada 5 retos resueltos, seguidos o no, hasta el tope del día */
   if(topeSem())gana=linea('semilla','Hoy ya has ganado todas tus semillas. ¡Mañana más!');
   else if(++yo.cuentaSem>=CADA_PREMIO){yo.cuentaSem=0;yo.semillas++;semHoy().n++;gana=linea('semilla','<b>¡Ganas una semilla!</b>');}
   else gana=linea('semilla',`Llevas ${yo.cuentaSem} de 5 para una semilla.`);
   /* Vida: 5 aciertos seguidos, todos a la primera */
   if(!ej.fallos){
+    if(!topeEst()&&++yo.rachaParaEstrella>=RACHA_ESTRELLA){
+      yo.rachaParaEstrella=0;
+      if(daEstrellas(1)){sumadas++;est+=linea('estrella','<b>¡Diez aciertos seguidos! Ganas una estrella.</b>');}
+    }
     if(++yo.racha>=CADA_PREMIO){
       yo.racha=0;yo.logros.rachas++;
       if(PASOS.some(x=>x[0]===yo.logros.rachas))gana+=linea('fiesta','<b>¡Los animales tienen un paso de baile nuevo!</b>');
-      if(yo.vidas<VIDAS){yo.vidas++;gana+=linea('corazon','<b>¡Cinco seguidos! Ganas una vida.</b>');}
-      else gana+=linea('corazon','<b>¡Cinco seguidos!</b> Ya tienes todas las vidas.');
+      if(yo.vidas<VIDAS){yo.vidas=Math.min(VIDAS,yo.vidas+1);gana+=linea('corazon','<b>¡Cinco seguidos! Ganas una vida.</b>');}
+      else gana+=linea('corazon','<b>¡Racha de 5!</b> Ya tienes todos tus corazones (3/3).');
     }else if(yo.vidas<VIDAS)gana+=linea('corazon',`Llevas ${yo.racha} ${yo.racha===1?'seguido':'seguidos'} de 5 para una vida.`);
   }
   if(!ej.fallos){h.primera++;r.mal=0;if(++r.ok>=4){r.ok=0;r.n=Math.min(2,r.n+1);}}
   /* Fallar una difícil no baja la dificultad del resto */
   else if(!ej.reto){r.ok=0;if(++r.mal>=2){r.mal=0;r.n=Math.max(0,r.n-1);}}
-  const pg=Math.floor(yo.estrellas/5)>Math.floor(antes/5)?darPegatina():null;
+  if(sumaActividad()){sumadas++;est+=linea('estrella','<b>¡Veinte aciertos! Ganas una estrella.</b>');}
+  if(topeEst())est+=linea('estrella',TOPE_EST);
+  /* Una pegatina cada cinco retos resueltos: gastar estrellas no la quita ni la adelanta */
+  const pg=Object.values(yo.historial).reduce((s,x)=>s+x.hechos,0)%5===0?darPegatina():null;
   guardar();barra();meta();
   const f=uno(['¡Muy bien','¡Lo has conseguido','¡Genial','¡Estupendo']);
-  globo('g-ej',`<b>${f}, ${esc(yo.nombre)}!</b>${bonus}${gana}
+  globo('g-ej',`<b>${f}, ${esc(yo.nombre)}!</b>${bonus}${est}${gana}
     ${pg?`<div style="display:flex;align-items:center;gap:8px">${ic(pg)}<b>¡Y una pegatina nueva!</b></div>`:''}
     <button class="btn" data-a="siguiente" id="sig">Siguiente reto</button>`);
   $('#sig').focus({preventScroll:true});verGlobo();
-  if(pg||extra){son.fiesta();confeti(90);}else son.bien();
+  if(pg||extra||sumadas){son.fiesta();confeti(90);}else son.bien();
 }
 
 /* ---------- Estudio musical ----------
@@ -3951,7 +4130,7 @@ function tocarParcela(i){
   const p=yo,x=p.parcelas[i];
   if(x.e==='lista'){
     p.frutas[x.t]+=2;p.cosechado[x.t]=(p.cosechado[x.t]||0)+2;p.logros.cosechas++;p.parcelas[i]={e:'vacia',t:null};son.bien();
-    globo('g-huerto',`¡Has cosechado 2 ${PLURFRUTA[x.t]}! Ya están en la cocina.`);
+    globo('g-huerto',`¡Has cosechado 2 ${PLURFRUTA[x.t]}! Ya están en la cocina.`);actividadFuera('g-huerto');
   }else if(x.e==='creciendo'){son.clic();globo('g-huerto','Está creciendo... ¡Mira cómo sube!');return;}
   else if(x.e==='vacia'){
     if(!p.semillas){son.clic();globo('g-huerto',sinSemillas());return;}
@@ -4019,10 +4198,10 @@ function tocarAnimal(k){
   if(x.e==='comiendo'){son.clic();globo('g-granja','¡Ñam, ñam! Espera un poquito.');return;}
   if(x.e==='lista'){
     p.frutas[N.da]+=N.c;siesta();son.bien();
-    globo('g-granja',`¡Has recogido ${plural(N.c,...UNIDAD[N.da])}! Ya se puede usar en la cocina.`);
+    globo('g-granja',`¡Has recogido ${plural(N.c,...UNIDAD[N.da])}! Ya se puede usar en la cocina.`);actividadFuera('g-granja');
   }else if(gTool==='mimos'){
     amor=true;nota(660,0,.2,'sine');nota(880,.15,.25,'sine');
-    if(x.e==='mimos'){siesta();globo('g-granja','¡Qué feliz! Ahora se va a descansar.');}
+    if(x.e==='mimos'){siesta();globo('g-granja','¡Qué feliz! Ahora se va a descansar.');actividadFuera('g-granja');}
     else globo('g-granja',x.e==='hambre'?'¡Le encantan tus mimos! También tiene hambre.':'¡Le encantan tus mimos!');
   }else if(x.e==='hambre'){
     x.e='comiendo';nota(300,0,.15,'triangle');globo('g-granja','¡Ñam, ñam! Qué rico.');
@@ -4193,8 +4372,7 @@ function trasMesa(a){
   return`<path d="M44 171v-31q0-26 28-26h56q28 0 28 26v31z" fill="${c}"/><path d="M72 171v-46h56v46z" fill="#FFF6E3"/><path d="M84 150h32v21H84z" fill="#F0DDB4"/><use href="#i-${a}" x="38" y="6" width="124" height="124"/>${manos}`;
 }
 function verCocina(){
-  $('#coc-cab').innerHTML=cabecera(receta?'recetas':'ir',receta?'Recetas':'Jardín',receta?RECETAS[receta].n:'Cocina')
-    +(receta?'':`<button class="btn claro" data-a="ir" data-p="cuarto">${ic('casa')}Mi cuarto</button>`);
+  $('#coc-cab').innerHTML=receta?cabecera('recetas','Recetas',RECETAS[receta].n):`<button class="btn claro" data-a="sala" data-s="cocina">${ic('volver')}Cocina</button><h2 tabindex="-1">Recetas</h2>`;
   $('#p-cocina').classList.toggle('menu',!receta);
   $('#coc-menu').hidden=!!receta;$('#coc-taller').hidden=!receta;$('#p-cocina').scrollTop=0;
   if(!receta){
@@ -4264,6 +4442,251 @@ function terminarDulce(){
     <div class="fila"><button class="btn" data-a="cerrar">Preparar otra receta</button></div></div>`);
   yo.dulces[receta]={crema:d.crema,deco:[]};fruta=null;receta=null;
   guardar();barra();verCocina();son.fiesta();confeti(160);
+}
+
+/* Orden de la tabla de precios, de más barato a más caro */
+const mueblesDe=s=>Object.keys(MUEBLES).filter(k=>MUEBLES[k].s===s).sort((a,b)=>MUEBLES[a].c-MUEBLES[b].c);
+/* En mueblesComprados: 1, a la vista; 0, comprado pero guardado; sin entrada, sin comprar */
+const tiene=k=>yo.mueblesComprados[k]!==undefined,seVe=k=>yo.mueblesComprados[k]===1;
+function dibujaSala(s,nuevo){
+  return FONDOS[s](franjaHoy())+Object.keys(MUEBLES).filter(k=>MUEBLES[k].s===s&&seVe(k)).map(k=>{
+    const M=MUEBLES[k],b=M.sobre&&!seVe(M.sobre[0])?M.sobre[1]:0;
+    return`<g data-m="${k}"${b?` transform="translate(0 ${b})"`:''}><g class="${k===nuevo?'brota':''}">${M.d}</g></g>`;
+  }).join('');
+}
+const muebleSVG=k=>`<svg class="mueble" viewBox="${MUEBLES[k].v.join(' ')}" aria-hidden="true">${MUEBLES[k].d}</svg>`;
+let sala='salon';
+const saldo=()=>`<span class="cont" role="img" aria-label="Tienes ${plural(yo.estrellas,'estrella','estrellas')}">${ic('estrella')}${yo.estrellas}</span>`;
+const abreEstrellas=()=>topeEst()?TOPE_EST
+  :'Las estrellas se ganan con 10 aciertos seguidos o 20 en total en la escuela. Cuidar la huerta y la granja también suma.';
+function verCasa(){
+  $('#casa-est').innerHTML=saldo();
+  globo('g-casa',`<b>¿A qué parte de la casa vamos, ${esc(yo.nombre)}?</b><span>${topeEst()?abreEstrellas():'Con tus estrellas puedes comprar muebles.'}</span>`);
+  $('#salas').innerHTML=Object.keys(SALAS).map(s=>{
+    const l=mueblesDe(s),n=l.filter(tiene).length,g=famEn(s);
+    return`<button class="sala-t" data-a="sala" data-s="${s}" aria-label="${SALAS[s]}. ${n} de ${l.length} muebles.${g.length?' Aquí está '+enLista(g.map(nomArt))+'.':''}">
+      <span class="s-foto"><svg viewBox="0 0 400 350" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${dibujaSala(s)}</svg><i>${g.map(x=>ic('f-'+x.t+x.v)).join('')}</i></span>
+      <b>${SALAS[s]}</b><small>${n} de ${l.length} muebles</small></button>`;
+  }).join('');
+}
+const SITIOS={1:[50],2:[35,65],3:[22,50,78],4:[13,37.7,62.3,87]};
+function verSala(nuevo){
+  famCalla();
+  const g=famEn(sala),x=SITIOS[g.length]||[];
+  $('#sala-tit').textContent=SALAS[sala];
+  $('#sala-esc').innerHTML=`<svg viewBox="0 0 400 480" role="img" aria-label="${SALAS[sala]}${mueblesDe(sala).some(seVe)?' con '+enLista(mueblesDe(sala).filter(seVe).map(k=>MUEBLES[k].a)):' sin muebles todavía'}">${dibujaSala(sala,nuevo)}</svg>`
+    +g.map((p,i)=>`<button class="fam-p" data-a="famHola" data-i="${p.id}" style="left:${x[i]}%" aria-label="${esc(mayus(nomArt(p)))}">${famCuerpo(p)}</button>`).join('');
+  $('#sala-mas').innerHTML=(sala==='cocina'?`<button class="btn" data-a="ir" data-p="cocina">${ic('frito')}Cocinar</button>`
+    :sala==='habitacion'?`<button class="btn" data-a="ir" data-p="cuarto">${ic('pegatina')}Mi pared de pegatinas</button>`:'');
+  globo('g-sala',nuevo?`<b>¡Qué bien queda ${MUEBLES[nuevo].a}!</b>`:textoSala(g));
+}
+function textoSala(g){
+  if(g.length){
+    return Object.keys(RUTINA).map(k=>g.filter(p=>p.g===k)).filter(l=>l.length)
+      .map(l=>`<div>${esc(mayus(enLista(l.map(nomArt))))} ${l.length>1?'están':'está'} ${haciendo(l[0],'se')}.</div>`).join('');
+  }
+  const otros=Object.keys(RUTINA).map(k=>gente().filter(p=>p.g===k)).filter(l=>l.length);
+  if(otros.length)return`<b>Ahora no hay nadie aquí.</b> ${esc(otros.map(l=>`${mayus(enLista(l.map(nomArt)))} ${l.length>1?'están':'está'} ${EN_SALA[RUTINA[l[0].g][franjaHoy()][0]]}.`).join(' '))}`;
+  return mueblesDe(sala).some(tiene)?`${esc(yo.nombre)}, ¿ponemos algo más? Pulsa «Decorar».`:`${esc(yo.nombre)}, esto está muy vacío. Pulsa «Decorar» para ver los muebles.`;
+}
+function verDecorar(){
+  abrir(`<div class="deco-p"><h2>Decorar: ${SALAS[sala].toLowerCase()}</h2>
+    <p class="deco-s">${ic('estrella')}<b>Tienes ${plural(yo.estrellas,'estrella','estrellas')}.</b></p><p class="nota">${abreEstrellas()}</p>
+    <ul class="contenido tienda">${mueblesDe(sala).map(k=>{
+      const M=MUEBLES[k],si=tiene(k),f=M.c-yo.estrellas;
+      return`<li>${muebleSVG(k)}<span><b>${M.n}</b>${si?'Comprado':`${M.c} estrellas`}</span>${si
+        ?`<button class="btn claro" data-a="ponMueble" data-k="${k}" aria-pressed="${seVe(k)}" aria-label="${seVe(k)?'Guardar':'Colocar'} ${M.a}">${seVe(k)?'Guardar':'Colocar'}</button>`
+        :f>0?`<em>Te ${f===1?'falta 1 estrella':`faltan ${f} estrellas`}</em>`
+        :`<button class="btn" data-a="pideMueble" data-k="${k}" aria-label="Comprar ${M.a}">Comprar</button>`}</li>`;
+    }).join('')}</ul>
+    <div class="fila"><button class="btn claro" data-a="cerrar">Cerrar</button></div></div>`);
+}
+function pideMueble(k){
+  const M=MUEBLES[k];if(!M||tiene(k)||yo.estrellas<M.c)return;
+  abrir(`<div class="centro"><div class="deco-g">${muebleSVG(k)}</div><h2>¿Comprar ${M.a} por ${M.c} estrellas?</h2>
+    <p>Tienes ${yo.estrellas}. Te ${yo.estrellas-M.c===1?'quedará 1':`quedarán ${yo.estrellas-M.c}`}.</p>
+    <div class="fila"><button class="btn claro" data-a="decorar">No, volver</button><button class="btn" data-a="comprar" data-k="${k}">Sí, comprar</button></div></div>`);
+}
+function comprar(k){
+  const M=MUEBLES[k];if(!M||tiene(k)||yo.estrellas<M.c)return;
+  yo.estrellas-=M.c;yo.mueblesComprados[k]=1;
+  guardar();cerrar();barra();verSala(k);son.fiesta();confeti(120);
+}
+
+/* ---------- La familia ----------
+   La crean las personas mayores y es la misma para todos los niños del dispositivo.
+   Dónde está cada uno depende solo de la hora: nunca hay azar. */
+const HORAS_FAM=['De 6:00 a 9:59','De 10:00 a 13:59','De 14:00 a 17:59','De 18:00 a 21:59','De 22:00 a 5:59'];
+/* Por grupo y franja: estancia, qué hacen y qué llevan en la mano. {} es me, nos o se */
+const RUTINA={
+  padres:[['bano','preparándo{} para el día','cepillo'],['cocina','cocinando algo rico','cuchara'],['salon','descansando un ratito','libro'],['jardin','disfrutando del jardín','flor'],['salon','viendo las estrellas','estrella']],
+  pat:[['cocina','haciendo el desayuno','tostada'],['salon','charlando con calma','taza'],['jardin','cuidando el huerto','rastrillo'],['bano','a punto de cenar','toalla'],['cocina','tomando una infusión','taza']],
+  mat:[['salon','leyendo las noticias','periodico'],['jardin','paseando al sol','sombrilla'],['bano','aseándo{}','toalla'],['cocina','poniendo la mesa','plato'],['salon','descansando en el sofá','cojin']],
+  tios:[['jardin','regando las flores','regadera'],['bano','lavándo{} las manos','jabon'],['cocina','preparando la merienda','manzana'],['salon','jugando a juegos de mesa','dado'],['jardin','escuchando a los grillos','farol']]
+};
+const haciendo=(p,se)=>{
+  const t=RUTINA[p.g][franjaHoy()][1].replace('{}',se);
+  return t.includes('en el sofá')&&!seVe('s_sofa')?'descansando un poco':t;
+};
+const VARIANTES={papa:3,mama:3,abuelo:2,abuela:2,tio:2,tia:2},MAX_TIOS=4;
+const TITFAM={papa:'Papá',mama:'Mamá',abuelo:'Abuelo',abuela:'Abuela',tio:'Tío',tia:'Tía'};
+const PAREJAS={pm:['papa','mama','Papá y Mamá'],mm:['mama','mama','Mamá y Mamá'],pp:['papa','papa','Papá y Papá']};
+/* Devuelve una familia completa y válida, o null si no hay ninguna */
+function leeFamilia(d){
+  if(!d||typeof d!=='object'||Array.isArray(d))return null;
+  const uno1=(x,t,si)=>{x=objeto(x);return{si:x.si===undefined?si:!!x.si,v:Math.min(VARIANTES[t]-1,num(x.v)),n:String(x.n===undefined||x.n===null?'':x.n).trim().slice(0,14)};};
+  const f={pareja:PAREJAS[d.pareja]?d.pareja:'pm',tios:[]},l=Array.isArray(d.prog)?d.prog:[],T=PAREJAS[f.pareja];
+  f.prog=[0,1].map(i=>uno1(l[i],T[i],false));
+  ['pat','mat'].forEach(k=>{const a=objeto(d[k]);f[k]={abuelo:uno1(a.abuelo,'abuelo',false),abuela:uno1(a.abuela,'abuela',false)};});
+  (Array.isArray(d.tios)?d.tios:[]).map(objeto).slice(0,MAX_TIOS).forEach(x=>{const t=x.t==='tia'?'tia':'tio',u=uno1(x,t,true);f.tios.push({t,v:u.v,n:u.n});});
+  return f;
+}
+let familia=null;
+function cargarFam(){const crudo=leer(CLAVE_FAM);try{familia=leeFamilia(JSON.parse(crudo||'null'));}catch(e){familia=null;rescatar('familia',crudo);}}
+cargarFam();
+/* El nombre que han escrito o, si no hay, el de siempre. En parejas iguales, Mamá y Mami */
+const nomProg=(f,i)=>f.prog[i].n||(i&&f.pareja!=='pm'?(f.pareja==='mm'?'Mami':'Papi'):TITFAM[PAREJAS[f.pareja][i]]);
+/* Lista de quienes aparecen: id, g: grupo, t: tipo, v: variedad, n: nombre, propio: si lo han escrito */
+function gente(){
+  const f=familia,l=[];if(!f)return l;
+  f.prog.forEach((x,i)=>{if(x.si)l.push({id:'p'+i,g:'padres',t:PAREJAS[f.pareja][i],v:x.v,n:nomProg(f,i),propio:true});});
+  ['pat','mat'].forEach(g=>['abuelo','abuela'].forEach(t=>{const x=f[g][t];if(x.si)l.push({id:g+'-'+t,g,t,v:x.v,n:x.n||TITFAM[t],propio:!!x.n});}));
+  f.tios.forEach((x,i)=>l.push({id:'t'+i,g:'tios',t:x.t,v:x.v,n:x.n||TITFAM[x.t],propio:!!x.n}));
+  return l;
+}
+const famEn=s=>gente().filter(p=>RUTINA[p.g][franjaHoy()][0]===s);
+const nomArt=p=>p.propio?p.n:(/a$/.test(p.t)?'la ':'el ')+p.n.toLowerCase();
+const enLista=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+(/^h?[ií](?!e)/i.test(l[l.length-1])?' e ':' y ')+l[l.length-1];
+
+/* Dibujos: cabeza con el mismo trazo que los personajes, y un cuerpo para verlos de pie */
+const PIEL=['#F8D0AB','#DDA679'];
+const gafas=(c,r)=>`<g fill="#ffffff55" stroke="${c}" stroke-width="2.500"><circle cx="39" cy="52" r="${r}"/><circle cx="61" cy="52" r="${r}"/><path d="M${39+r} 51q${11-r} -4 ${22-2*r} 0" fill="none"/></g>`;
+const largo=c=>`<path d="M50 15C25 15 18 34 19 54c0 14-2 26-4 34q18 6 26-4h18q8 10 26 4c-2-8-4-20-4-34C82 34 75 15 50 15z" fill="${c}"/>`;
+const CORTO='M23 50C20 28 33 20 50 20s30 8 27 30C74 43 71 38 66 34C54 40 40 40 31 35Q25 42 23 50z',RAYA='M23 51C19 29 33 19 50 20s31 9 27 31C73 44 66 38 60 29C50 40 34 43 23 51z';
+const cuello=c=>`<path d="M38 77q12 16 24 0l5 3q-17 22-34 0z" fill="${c}"/>`,rebeca=c=>`<path d="M40 76l10 24 10-24z" fill="${c}"/>`;
+const barba=(c,o)=>`<path d="M23.500 55C25 71 36 78.500 50 78.500S75 71 76.500 55q-5 6-12 5-14-4-29 0-7 1-12-5z" fill="${c}" opacity="${o}"/>`;
+/* p: piel; r: ropa; c: pantalón o falda; a: detrás; s: sobre la ropa; h: pelo; x: encima de la cara; f: falda */
+const CARAS={
+  papa0:{p:0,r:'#3B6637',c:'#5A6B7C',s:cuello('#F8D0AB'),h:`<path d="${CORTO}" fill="#4A3020"/>`},
+  papa1:{p:0,r:'#DDA63A',c:'#6B4F3A',s:cuello('#FFF1CF'),h:`<path d="${RAYA}" fill="#C58B45"/>`,x:gafas('#5B3A1E',9.500)},
+  papa2:{p:1,r:'#6E9DB8',c:'#3F4A5E',s:cuello('#C65A3E'),h:`<path d="${CORTO}" fill="#28221F"/>`,b:barba('#28221F',1)},
+  mama0:{p:0,r:'#FBEBC8',c:'#C65A3E',f:1,o:'#D3B77F',a:'<path d="M70 26c22-6 32 14 22 44-10-6-20-16-22-30z" fill="#7A4A2A"/>',h:`<path d="${RAYA}" fill="#7A4A2A"/><circle cx="76" cy="30" r="6" fill="#C65A3E"/>`},
+  mama1:{p:0,r:'#8FAE84',c:'#5A6B7C',a:largo('#D98841'),s:rebeca('#FFF6DD'),h:`<path d="${RAYA}" fill="#D98841"/>`,x:gafas('#8A5A34',8.500)},
+  mama2:{p:1,r:'#D9853B',c:'#4F5C75',h:`<g fill="#33241F"><circle cx="27" cy="42" r="10"/><circle cx="31" cy="29" r="11"/><circle cx="44" cy="21" r="12"/><circle cx="58" cy="21" r="12"/><circle cx="70" cy="30" r="11"/><circle cx="74" cy="43" r="9"/><path d="M28 38q22-14 44 0l-4-14H34z"/></g>`,x:'<g fill="#F7C948"><circle cx="23" cy="63" r="3"/><circle cx="77" cy="63" r="3"/></g>'},
+  abuelo0:{p:0,r:'#B98A3E',c:'#6F6A58',s:rebeca('#FFF6DD'),h:`<path d="${CORTO}" fill="#EFEDE6" stroke="#BDB8AB" stroke-width="1.500"/>`,x:gafas('#6B4226',9.500)},
+  abuelo1:{p:0,r:'#6F9A62',c:'#5B4A3C',s:'<path d="M22 90h56M32 80v20M44 84v16M56 84v16M68 80v20" stroke="#FFF1CF" stroke-width="3"/>'+cuello('#FFF1CF'),h:'<path d="M25 58C17 50 19 36 27 32q-2 12 1 22zM75 58c8-8 6-22-2-26q2 12-1 22z" fill="#A9A9A4"/><path d="M40 27q10-5 20 0" stroke="#FCE3C8" stroke-width="3" fill="none" stroke-linecap="round"/>',x:'<path d="M50 61q-6-5-14 2 7 5 14 2 7 3 14-2-8-7-14-2z" fill="#A9A9A4"/>'},
+  abuela0:{p:0,r:'#B8583C',c:'#7F6399',f:1,a:'<circle cx="50" cy="15" r="12" fill="#D9D6D0" stroke="#B5B0A6" stroke-width="1.500"/>',s:rebeca('#FFF6DD'),h:`<path d="${CORTO}" fill="#E3E0DA" stroke="#B5B0A6" stroke-width="1.500"/>`,x:'<g fill="#ffffff66" stroke="#6B4226" stroke-width="2.500"><path d="M29 53h18a9 9 0 0 1-18 0zM53 53h18a9 9 0 0 1-18 0zM47 53h6"/></g>'},
+  abuela1:{p:0,r:'#9CBF8B',c:'#4F7034',f:1,a:'<g fill="#C9CED2"><circle cx="25" cy="58" r="10"/><circle cx="75" cy="58" r="10"/></g>',s:'<path d="M37 80q13 15 26 0" stroke="#FFF6DD" stroke-width="5" fill="none" stroke-dasharray="1 6" stroke-linecap="round"/>',h:`<g fill="#D3D8DB"><circle cx="26" cy="44" r="9"/><circle cx="32" cy="31" r="11"/><circle cx="46" cy="24" r="11"/><circle cx="61" cy="25" r="11"/><circle cx="71" cy="35" r="10"/><circle cx="75" cy="46" r="8"/></g><path d="M33 32q8-9 17-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+  tio0:{p:0,r:'#3F7FA0',c:'#4A4A55',s:'<path d="M34 78q16 14 32 0" stroke="#2F6C86" stroke-width="6" fill="none"/><path d="M44 86v10M56 86v10" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>',h:'<path d="M22 50q-2-12 4-20l48 2q6 8 4 18-4-6-6-10H28q-4 4-6 10z" fill="#6B4226"/><path d="M24 37C24 22 36 16 50 16s26 6 26 21z" fill="#4F7034"/><path d="M22 36h42q18 0 22 7-14 2-24-1H22z" fill="#3B5A28"/><circle cx="50" cy="16" r="3" fill="#EBB03C"/>'},
+  tio1:{p:1,r:'#E0B03A',c:'#3F4A5E',s:cuello('#DDA679'),h:`<path d="${CORTO}" fill="#33241F"/>`,b:barba('#33241F',.38)},
+  tia0:{p:0,r:'#FBEBC8',c:'#4F7034',o:'#D3B77F',a:'<path d="M50 15C26 15 20 34 21 52c0 12-2 20-4 26q14 6 22-4h22q8 10 22 4c-2-6-4-14-4-26C80 34 74 15 50 15z" fill="#8A5A34"/>',h:`<path d="${CORTO}" fill="#8A5A34"/><path d="M25 37q25-17 50 0" stroke="#C65A3E" stroke-width="7" fill="none" stroke-linecap="round"/>`},
+  tia1:{p:1,r:'#7C8A45',c:'#8A4A5A',a:largo('#2A2322'),s:rebeca('#F6DDA4'),h:`<path d="${RAYA}" fill="#2A2322"/>`,g:1}
+};
+const LLEVA={
+  cepillo:'<path d="M8 34L28 10" stroke="#E2738F" stroke-width="5" stroke-linecap="round"/><path d="M23 6l9 8 5-6-9-8z" fill="#fff" stroke="#8CC3D4" stroke-width="2"/>',
+  cuchara:'<path d="M10 38L24 16" stroke="#8A5A34" stroke-width="5" stroke-linecap="round"/><ellipse cx="28" cy="10" rx="7" ry="10" fill="#C08A52" transform="rotate(32 28 10)"/>',
+  libro:'<path d="M2 12q9-6 18 0 9-6 18 0v22q-9-6-18 0-9-6-18 0z" fill="#fff" stroke="#B93549" stroke-width="3" stroke-linejoin="round"/><path d="M20 12v22M7 18q5-2 9 0M7 24q5-2 9 0M24 18q5-2 9 0M24 24q5-2 9 0" stroke="#8FA5AC" stroke-width="2" fill="none"/>',
+  tostada:'<ellipse cx="20" cy="33" rx="19" ry="5" fill="#fff" stroke="#8CC3D4" stroke-width="2"/><path d="M8 30V14q-4-8 5-9h14q9 1 5 9v16z" fill="#E9B872" stroke="#A8703F" stroke-width="3"/><path d="M14 14h12v8q-6 4-12 0z" fill="#D8434E"/>',
+  rastrillo:'<path d="M20 40V8" stroke="#A8703F" stroke-width="4" stroke-linecap="round"/><path d="M8 10h24M9 10V1M16 10V1M24 10V1M31 10V1" stroke="#6F7F88" stroke-width="3.500" stroke-linecap="round"/>',
+  toalla:'<path d="M6 6h28v32H6z" fill="#8CC3D4"/><path d="M6 14h28M6 30h28" stroke="#fff" stroke-width="4"/><path d="M6 6h28" stroke="#4A93AE" stroke-width="4"/>',
+  periodico:'<path d="M2 6h36v30H2z" fill="#F5F3EC" stroke="#8FA5AC" stroke-width="2.500"/><path d="M7 12h26" stroke="#34435A" stroke-width="4"/><path d="M7 19h11M7 24h11M7 29h11" stroke="#8FA5AC" stroke-width="2"/><path d="M22 18h11v12H22z" fill="#EBB03C"/>',
+  sombrilla:'<path d="M20 6v32q0 3-4 2" stroke="#8A5A34" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M1 18Q4 2 20 2t19 16q-5-4-9.500 0-5-4-9.500 0-5-4-9.500 0Q6 14 1 18z" fill="#E2738F"/>',
+  plato:'<circle cx="20" cy="20" r="17" fill="#fff" stroke="#4A93AE" stroke-width="3"/><circle cx="20" cy="20" r="9" fill="#EAF4F6"/>',
+  cojin:'<path d="M4 8q16 5 32 0-4 14 0 28-16-5-32 0 4-14 0-28z" fill="#EBB03C" stroke="#B97F28" stroke-width="2.500" stroke-linejoin="round"/><circle cx="20" cy="22" r="3" fill="#B97F28"/>',
+  jabon:'<rect x="4" y="20" width="30" height="18" rx="8" fill="#F3B5C2" stroke="#E2738F" stroke-width="2.500"/><g fill="#EAF7FA" stroke="#8CC3D4" stroke-width="2"><circle cx="12" cy="13" r="6"/><circle cx="25" cy="9" r="7"/><circle cx="34" cy="19" r="4"/></g>',
+  dado:'<rect x="4" y="6" width="31" height="31" rx="7" fill="#fff" stroke="#B93549" stroke-width="3"/><g fill="#2F3B2C"><circle cx="12" cy="14" r="3"/><circle cx="27" cy="14" r="3"/><circle cx="19.500" cy="21.500" r="3"/><circle cx="12" cy="29" r="3"/><circle cx="27" cy="29" r="3"/></g>',
+  farol:'<path d="M12 10q8-12 16 0" stroke="#6B4226" stroke-width="3" fill="none"/><path d="M8 10h24v5H8zM8 34h24v5H8z" fill="#6B4226"/><path d="M10 15h20v19H10z" fill="#FFE08A"/><path d="M20 18q7 8 0 13-7-5 0-13z" fill="#F08A33"/>'
+};
+{
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('width','0');s.setAttribute('height','0');s.setAttribute('aria-hidden','true');s.style.position='absolute';
+  s.innerHTML=Object.keys(CARAS).map(k=>{
+    const C=CARAS[k],p=PIEL[C.p],bajo=C.o?` stroke="${C.o}" stroke-width="1.500"`:'';
+    return`<symbol id="i-f-${k}" viewBox="0 0 100 100">${C.a||''}<path d="M20 100C22 84 35 75 50 75s28 9 30 25z" fill="${C.r}"${bajo}/><path d="M43 68h14v11q-7 7-14 0z" fill="${p}"/>${C.s||''}
+      <g fill="${p}"><circle cx="23" cy="54" r="6"/><circle cx="77" cy="54" r="6"/><circle cx="50" cy="50" r="27"/></g>
+      <g fill="#EF8A7A" opacity=".6"><ellipse cx="31" cy="62" rx="5" ry="3.500"/><ellipse cx="69" cy="62" rx="5" ry="3.500"/></g>${C.b||''}${C.h}
+      <g fill="#2F2A28"><ellipse cx="39" cy="52" rx="3.600" ry="4.600"/><ellipse cx="61" cy="52" rx="3.600" ry="4.600"/></g><g fill="#fff"><circle cx="40.400" cy="50" r="1.500"/><circle cx="62.400" cy="50" r="1.500"/></g>
+      ${C.g||C.b?'<path d="M42 65q8 9 16 0z" fill="#fff" stroke="#8A3A32" stroke-width="2" stroke-linejoin="round"/>':'<path d="M43 66q7 6 14 0" stroke="#A83A3F" stroke-width="3" fill="none" stroke-linecap="round"/>'}${C.x||''}</symbol>`;
+  }).join('');
+  document.body.appendChild(s);
+}
+function famCuerpo(p){
+  const C=CARAS[p.t+p.v],o=RUTINA[p.g][franjaHoy()][2],piel=PIEL[C.p];
+  return`<svg viewBox="-6 6 118 166" aria-hidden="true"><ellipse cx="50" cy="166" rx="34" ry="5" fill="#00000026"/>
+    ${C.f?`<path d="M41 146v16M59 146v16" stroke="${piel}" stroke-width="9"/>`:`<path d="M40 128v34M60 128v34" stroke="${C.c}" stroke-width="15"/>`}<path d="M32 164h15M55 164h15" stroke="#5B3A1E" stroke-width="8" stroke-linecap="round"/>
+    ${C.f?`<path d="M28 122h44l10 28H18z" fill="${C.c}"/>`:`<path d="M28 122h44v14H28z" fill="${C.c}"/>`}
+    <path d="M20 98q-1 16 6 28h48q7-12 6-28z" fill="${C.r}"${C.o?` stroke="${C.o}" stroke-width="1.500"`:''}/>
+    <path d="M24 99Q8 108 14 124" stroke="${C.r}" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="15" cy="127" r="6.500" fill="${piel}"/>
+    <use href="#i-f-${p.t}${p.v}" width="100" height="100"/>
+    <path d="M76 99q12 4 12 20" stroke="${C.r}" stroke-width="12" fill="none" stroke-linecap="round"/>
+    ${LLEVA[o]?`<svg x="70" y="${['rastrillo','sombrilla','farol','cuchara','cepillo'].includes(o)?88:108}" width="40" height="40" viewBox="0 0 40 40" overflow="visible">${LLEVA[o]}</svg>`:`<use href="#i-${o}" x="70" y="102" width="40" height="40"/>`}
+    <circle cx="86" cy="124" r="6.500" fill="${piel}"/></svg>`;
+}
+/* Bocadillo al tocar a alguien. No recibe toques, así que no estorba. */
+let famId='',famReloj=0;
+function famCalla(){clearTimeout(famReloj);famId='';const d=$('#fam-dice');if(d)d.classList.remove('ver');}
+function famHola(b){
+  const id=b.dataset.i,p=gente().find(x=>x.id===id),repite=famId===id;
+  famCalla();callar();
+  if(!p||repite)return;
+  const varios=famEn(sala).filter(x=>x.g===p.g).length>1;
+  const t=`¡Hola${yo?', '+yo.nombre:''}! Soy ${nomArt(p).replace(/^(el|la) (.)/,(m,a,l)=>a+' '+l.toUpperCase())}. ${varios?'Estamos':'Estoy'} ${haciendo(p,varios?'nos':'me')}.`;
+  let d=$('#fam-dice');
+  if(!d){d=document.createElement('div');d.id='fam-dice';d.setAttribute('role','status');document.body.appendChild(d);}
+  d.textContent=t;
+  const r=b.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight,x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));
+  d.style.left=x+'px';d.style.top=Math.max(8,r.top-h-8)+'px';d.style.setProperty('--x',(r.left+r.width/2-x)+'px');
+  d.classList.add('ver');famId=id;famReloj=setTimeout(famCalla,6000);
+  if(sonido&&hayVoz)hablar(t);
+}
+/* Al cambiar la franja, cada uno se va a su sitio aunque el juego siga abierto */
+let famFranja=franjaHoy();
+function repasaFam(forzar){
+  const f=franjaHoy();if(f===famFranja&&!forzar)return;
+  famFranja=f;if(!yo)return;
+  if(pantalla==='sala')verSala();else if(pantalla==='casa')verCasa();
+}
+setInterval(repasaFam,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaFam();});
+addEventListener('resize',famCalla);
+
+/* ---------- Mi familia, en la zona de padres ----------
+   ff: lo que se está eligiendo. Solo se guarda al pulsar «Guardar familia». */
+let ff=null,ffAntes='',ffAviso=false;
+function abreFamilia(){
+  /* La primera vez propone a los dos progenitores */
+  ff=leeFamilia(familia||{prog:[{si:true},{si:true}]});ffAntes=JSON.stringify(ff);ffAviso=false;verFamilia();
+}
+const ffDe=c=>{const[a,b]=c.split('-');return a[0]==='p'&&a.length===2?ff.prog[+a[1]]:a[0]==='t'?ff.tios[+a[1]]:ff[a][b];};
+function verFamilia(sigue){
+  adulto=true;
+  const y=sigue?modal.scrollTop:0,T=PAREJAS[ff.pareja];
+  const ficha=(c,t,def,cab)=>{const x=ffDe(c),si=x.si!==false;
+    return`<div class="fam-caja">${cab||`<button class="fam-si" data-a="famSi" data-c="${c}" aria-pressed="${si}"><i aria-hidden="true">${si?'✓':''}</i>${def}</button>`}
+      ${si?`<label class="campo">Nombre<input type="text" maxlength="14" autocomplete="off" data-fam="${c}" value="${esc(x.n)}" placeholder="${def}"></label>
+      <div class="avatares fam-v" role="group" aria-label="Aspecto">${Array.from({length:VARIANTES[t]},(_,v)=>`<button data-a="famV" data-c="${c}" data-v="${v}" aria-label="${TITFAM[t]}, aspecto ${v+1}" aria-pressed="${x.v===v}">${ic('f-'+t+v)}</button>`).join('')}</div>`:''}</div>`;};
+  const lado=(k,i)=>`<h4>Por parte de ${esc(nomProg(ff,i))}</h4><div class="fam-dos">${ficha(k+'-abuelo','abuelo','Abuelo')}${ficha(k+'-abuela','abuela','Abuela')}</div>`;
+  abrir(`<h2>Mi familia en el jardín</h2><p>Elige quién forma parte de la familia y cómo queréis que se vean. Aparecerán por la casa según la hora del día.</p>
+    <h3>Padres y madres</h3>
+    <div class="niveles tres">${Object.keys(PAREJAS).map(k=>`<button data-a="famPareja" data-k="${k}" aria-pressed="${ff.pareja===k}">${PAREJAS[k][2]}</button>`).join('')}</div>
+    <p class="nota" style="margin-top:8px">Si en casa solo hay uno, desmarca al otro.</p>
+    <div>${[0,1].map(i=>ficha('p'+i,T[i],i&&T[0]===T[1]?(T[0]==='mama'?'Mami':'Papi'):TITFAM[T[i]])).join('')}</div>
+    <h3>Abuelos</h3>${lado('pat',0)}${lado('mat',1)}
+    <h3>Tíos y tías</h3>
+    ${ff.tios.map((x,i)=>ficha('t'+i,x.t,TITFAM[x.t],`<div class="fam-cab"><div class="niveles par">${['tio','tia'].map(t=>`<button data-a="famTipo" data-c="t${i}" data-t="${t}" aria-pressed="${x.t===t}">${TITFAM[t]}</button>`).join('')}</div><button class="fam-x" data-a="famQuita" data-c="${i}" aria-label="Quitar a ${esc(x.n||TITFAM[x.t].toLowerCase())}">${ic('quitar')}</button></div>`)).join('')}
+    ${ff.tios.length<MAX_TIOS?'<button class="btn claro" data-a="famMas" style="width:100%;margin-top:10px">+ Añadir tío o tía</button>':`<p class="nota" style="margin-top:8px">Caben hasta ${MAX_TIOS}.</p>`}
+    <details class="fam-h"><summary>Dónde está cada uno según la hora</summary>${HORAS_FAM.map((h,f)=>`<p><b>${h}</b><br>Padres y madres: ${SALAS[RUTINA.padres[f][0]].toLowerCase()}. Abuelos de ${esc(nomProg(ff,0))}: ${SALAS[RUTINA.pat[f][0]].toLowerCase()}. Abuelos de ${esc(nomProg(ff,1))}: ${SALAS[RUTINA.mat[f][0]].toLowerCase()}. Tíos y tías: ${SALAS[RUTINA.tios[f][0]].toLowerCase()}.</p>`).join('')}</details>
+    <p class="error" id="fam-err" role="alert"></p>
+    <div class="fila"><button class="btn claro" data-a="famVolver">Volver</button><button class="btn" data-a="famGuarda">Guardar familia</button></div>`);
+  modal.scrollTop=y;
+}
+modal.addEventListener('input',e=>{const c=e.target.dataset&&e.target.dataset.fam;if(c&&ff)ffDe(c).n=e.target.value.slice(0,14);});
+const cierraFamilia=()=>{ff=null;if(yo)verPadres();else cerrar();};
+function guardaFamilia(){
+  const f=leeFamilia(ff);
+  if(!escribir(CLAVE_FAM,JSON.stringify(f))){$('#fam-err').textContent='No se ha podido guardar: no queda espacio o el navegador no lo permite.';return;}
+  familia=f;conservar();fotoUltima();
+  cierraFamilia();repasaFam(true);tostada('¡Familia guardada!');
 }
 
 /* ---------- Mi cuarto ----------
@@ -4542,7 +4965,7 @@ let reto=0,destino='padres';
 function puerta(d,msg){
   destino=d;adulto=true;
   const a=rnd(12,19),b=rnd(3,6);reto=a*b;
-  abrir(`<h2>${d==='tiempo'?'Tiempo de juego':d==='copia'?'Mi partida y copia de seguridad':'Zona de padres'}</h2><p>Esta parte es para personas mayores. Para entrar, resuelve esta cuenta.</p>
+  abrir(`<h2>${d==='tiempo'?'Tiempo de juego':d==='copia'?'Mi partida y copia de seguridad':d==='familia'?'Mi familia':'Zona de padres'}</h2><p>Esta parte es para personas mayores. Para entrar, resuelve esta cuenta.</p>
     <label class="campo">¿Cuánto es ${a} × ${b}?<input id="p-resp" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4"></label>
     <p class="error" role="alert">${msg||''}</p>
     <div class="fila"><button class="btn claro" data-a="cerrar">Volver</button><button class="btn" data-a="comprobar" id="enviar">Entrar</button></div>`);
@@ -4562,13 +4985,19 @@ function verPadres(){
     <h3>Semillas que se pueden ganar al día</h3>
     <div class="niveles">${SEMDIA.map(n=>`<button data-a="semDia" data-n="${n}" aria-pressed="${tiempo.cfg.semillas===n}">${n}</button>`).join('')}</div>
     <p style="margin-top:8px;font-size:15px">Cada semilla son 5 retos resueltos. El límite vale para cada niño. Hoy ${esc(yo.nombre)} lleva ${semHoy().n}.</p>
+    <h3>Límite de estrellas por día</h3>
+    <div class="niveles tres">${ESTDIA.map(n=>`<button data-a="estDia" data-n="${n}" aria-pressed="${tiempo.cfg.limiteEstrellasDiario===n}">${n||'Sin límite'}</button>`).join('')}</div>
+    <p style="margin-top:8px;font-size:15px">Se gana una con 10 aciertos seguidos o con 20 en total, y también cuidando la huerta y la granja. Las preguntas difíciles dan de más. El límite vale para cada niño. Hoy ${esc(yo.nombre)} lleva ${estHoy()}.</p>
+    <h3>Mi familia</h3>
+    <p>Crea a los padres, abuelos y tíos que aparecerán por la casa. ${gente().length?`Ahora hay ${plural(gente().length,'familiar','familiares')}.`:'Todavía no hay nadie.'}</p>
+    <div class="fila" style="margin-top:10px"><button class="btn" data-a="verFam">${ic('casa')}Mi familia</button></div>
     <h3>Misterios personalizados</h3>
     <p>Escribe casos de detectives para tus hijos y elige el sonido de los expedientes. ${misterios.length?`Hay ${plural(misterios.length,'misterio creado','misterios creados')}.`:'Todavía no hay ninguno.'}</p>
     <div class="fila" style="margin-top:10px"><button class="btn" data-a="verMisterios">${ic('lupa')}Crear misterio personalizado</button></div>
     <h3>Progreso por materia</h3>
     ${Object.keys(MATERIAS).map(m=>{const h=yo.historial[m],p=h.hechos?Math.min(100,Math.round(h.primera/h.hechos*100)):0;
       return`<div class="dato"><p><b>${MATERIAS[m]}</b><span>${h.hechos?`${plural(h.hechos,'ejercicio','ejercicios')}, ${p} % a la primera`:'Sin ejercicios todavía'}</span></p><div><i style="width:${p}%"></i></div></div>`;}).join('')}
-    <p>Estrellas: ${yo.estrellas}. Recetas terminadas: ${suma(yo.cocinados)}. Dibujos terminados: ${Object.keys(yo.laminas).length}.</p>
+    <p>Estrellas para gastar: ${yo.estrellas}. Muebles comprados: ${Object.keys(yo.mueblesComprados).length} de ${Object.keys(MUEBLES).length}. Recetas terminadas: ${suma(yo.cocinados)}. Dibujos terminados: ${Object.keys(yo.laminas).length}.</p>
     <h3>Copia de seguridad y progreso</h3>
     ${bloqueCopia()}
     ${puedeGuardar?'':'<p class="error">En esta vista el progreso no se puede guardar.</p>'}
@@ -4664,7 +5093,7 @@ function bloqueCopia(){
   const g=Number(leer(CLAVE_ULT)),no=perfiles.length?'':'disabled';
   const l=Object.keys(AUTOS).map(n=>[n,leeAuto(n)]).filter(x=>x[1]);
   return`${perfiles.length&&puedeGuardar?`<p class="resumen">Guardado en este dispositivo${g?': '+cuando({hora:g}):''}</p>`:''}
-    <p style="margin-top:10px">Descarga un archivo de seguridad o copia tu código para no perder el progreso. Lleva los perfiles, dibujos, misterios y ajustes de todos los niños.</p>
+    <p style="margin-top:10px">Descarga un archivo de seguridad o copia tu código para no perder el progreso. Lleva los perfiles, muebles, dibujos, misterios, la familia y los ajustes de todos los niños.</p>
     <div class="copia">
       <button class="btn" data-a="descargarCopia" ${perfiles.length?'':'disabled'}>${ic('bajar')}Guardar copia (archivo)</button>
       <button class="btn" data-a="verCodigo" ${no}>${ic('pergamino')}Guardar copia (código)</button>
@@ -4695,7 +5124,7 @@ function datosCopia(){
   const dibujos={};
   perfiles.forEach(p=>{dibujos[p.id]=limpiaDibujos(dibujosDe(p.id));});
   return{app:'casa-del-jardin',version:VERSION_COPIA,fecha:iso(new Date()),perfiles,
-    tiempo:{cfg:tiempo.cfg,uso:tiempo.uso},sonido,dibujos,misterios};
+    tiempo:{cfg:tiempo.cfg,uso:tiempo.uso},sonido,dibujos,misterios,familia};
 }
 function descargarCopia(){
   if(!perfiles.length)return;
@@ -4818,7 +5247,9 @@ function validaCopia(d){
   /* Las copias antiguas no traen misterios: se conservan los que haya en el dispositivo */
   const mis=leeMisterios(Array.isArray(d.misterios)?d.misterios:misterios);
   mis.forEach(m=>{if(!ids.has(m.para))m.para='';});
-  return{perfiles:ps,dibujos:dib,misterios:mis,cfg:t.cfg,uso:t.uso,sonido:d.sonido!==false,cuando:cuando(d)};
+  /* Sin familia en la copia (es de una versión anterior): se queda la del dispositivo */
+  const fam=leeFamilia(d.familia)||(d.auto||d.familia===undefined?familia:null);
+  return{perfiles:ps,dibujos:dib,misterios:mis,familia:fam,cfg:t.cfg,uso:t.uso,sonido:d.sonido!==false,cuando:cuando(d)};
 }
 function leerCopia(archivo){
   if(!archivo)return;
@@ -4860,6 +5291,7 @@ function volcar(c){
     pon(CLAVE_T,JSON.stringify({cfg:c.cfg,uso:c.uso,permiso:tiempo.permiso}));
     pon(CLAVE_SON,c.sonido?'si':'no');
     pon(CLAVE_MIS,JSON.stringify(c.misterios));
+    if(c.familia)pon(CLAVE_FAM,JSON.stringify(c.familia));
     for(const id in c.dibujos)pon(CLAVE_DIB+id,JSON.stringify(c.dibujos[id]));
     if(localStorage.getItem(CLAVE)!==texto)throw new Error('No se ha guardado');
     return'ok';
@@ -4892,7 +5324,7 @@ function restaurarCopia(){
   }
   for(const k in memoria)delete memoria[k];
   Object.assign(memoria,c.dibujos);
-  tiempo.cfg=c.cfg;tiempo.uso=c.uso;sonido=c.sonido;misterios=c.misterios;
+  tiempo.cfg=c.cfg;tiempo.uso=c.uso;sonido=c.sonido;misterios=c.misterios;familia=c.familia;
   adulto=true;ir('perfiles');
   abrir(`<div class="centro">${ic('hecho','gigante')}<h2 tabindex="-1" id="copia-fin">¡Progreso recuperado!</h2></div>
     <p class="msg bien">La copia se ha restaurado con éxito.</p>
@@ -4963,7 +5395,7 @@ modal.addEventListener('change',e=>{
 
 /* ---------- Acciones ---------- */
 const MUDAS=['responder','ficha','parcela','dulce','terminarDulce','terminarDibujo','restaurarCopia','animal','queso','zResp','casoResp','casoNuevo','probarAudio',
-  'caja','nota','musRepite','musOye','hubMus','sopa','cruci','coNota','coOye','coListo','aFiesta','fiBaila','fiOtra','fiInstr','coRecibe','pared','secreto'];
+  'caja','nota','musRepite','musOye','hubMus','sopa','cruci','coNota','coOye','coListo','aFiesta','fiBaila','fiOtra','fiInstr','coRecibe','pared','secreto','comprar'];
 const A={
   ir:b=>{if(!coAvisa(b.dataset.p))ir(b.dataset.p);},
   entrar:b=>{const p=perfiles.find(x=>x.id===b.dataset.id);if(p)entrar(p);},
@@ -4980,10 +5412,25 @@ const A={
   puerta:()=>puerta('padres'),
   puertaTiempo:()=>puerta('tiempo'),
   puertaCopia:()=>puerta('copia'),
+  puertaFamilia:()=>puerta('familia'),verFam:()=>abreFamilia(),
+  famPareja:b=>{ff.pareja=b.dataset.k;const[a,c]=ff.prog;if(ff.pareja!=='pm'&&a.v===c.v)c.v=(a.v+1)%3;verFamilia(true);},
+  famSi:b=>{const x=ffDe(b.dataset.c);x.si=!x.si;verFamilia(true);},
+  famV:b=>{ffDe(b.dataset.c).v=Number(b.dataset.v);verFamilia(true);},
+  famTipo:b=>{const x=ffDe(b.dataset.c);x.t=b.dataset.t;verFamilia(true);},
+  famQuita:b=>{ff.tios.splice(Number(b.dataset.c),1);verFamilia(true);},
+  famMas:()=>{if(ff.tios.length<MAX_TIOS)ff.tios.push({t:ff.tios.length%2?'tia':'tio',v:ff.tios.length>1?1:0,n:''});verFamilia(true);},
+  famVolver:()=>{
+    if(!ffAviso&&JSON.stringify(leeFamilia(ff))!==ffAntes){ffAviso=true;$('#fam-err').textContent='Hay cambios sin guardar. Pulsa «Volver» otra vez si no los quieres.';return;}
+    cierraFamilia();
+  },
+  famGuarda:()=>guardaFamilia(),famHola,
+  sala:b=>{sala=b.dataset.s;ir('sala');},decorar:()=>verDecorar(),pideMueble:b=>pideMueble(b.dataset.k),comprar:b=>comprar(b.dataset.k),
+  ponMueble:b=>{const k=b.dataset.k,y=modal.scrollTop;if(!tiene(k))return;yo.mueblesComprados[k]=seVe(k)?0:1;guardar();verSala();verDecorar();modal.scrollTop=y;},
+  estDia:b=>{tiempo.cfg.limiteEstrellasDiario=Number(b.dataset.n);guardarT();const y=modal.scrollTop;verPadres();modal.scrollTop=y;if(pantalla==='escuela'&&materia)meta();if(pantalla==='casa')verCasa();},
   puertaDescanso:()=>puerta('descanso'),
   comprobar:()=>{
     const v=$('#p-resp').value.trim();
-    if(v!==''&&Number(v)===reto)({padres:verPadres,tiempo:()=>verTiempo(),copia:verCopia,descanso:verPermiso,perfil:()=>formulario(null),nueva:verNueva})[destino]();
+    if(v!==''&&Number(v)===reto)({padres:verPadres,tiempo:()=>verTiempo(),copia:verCopia,descanso:verPermiso,perfil:()=>formulario(null),nueva:verNueva,familia:abreFamilia})[destino]();
     else puerta(destino,'Ese no es el resultado. Aquí tienes otra cuenta.');
   },
   padres:()=>verPadres(),
@@ -5216,6 +5663,7 @@ addEventListener('storage',e=>{
   if(k===CLAVE||k===CLAVE_BOR)alDia();
   else if(k===CLAVE_T)cargarT();
   else if(k===CLAVE_MIS)cargarMis();
+  else if(k===CLAVE_FAM){cargarFam();if(!modal.open)repasaFam(true);}
   else if(k&&k.startsWith(CLAVE_DIB)){const id=k.slice(CLAVE_DIB.length);if(!(yo&&yo.id===id&&hoja))delete memoria[id];}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)fotoUltima();else alDia();});
