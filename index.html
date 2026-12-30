@@ -108,6 +108,8 @@ button.cont{min-width:48px;border-radius:14px;background:var(--crema);padding:0 
   width:max-content;max-width:calc(100vw - 24px);background:#2B3A5E;color:#fff;font-weight:800;border-radius:16px;padding:12px 18px;
   text-align:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s}
 #toast.ver{opacity:1;visibility:visible;transform:translate(-50%,0)}
+/* Confirmaciones: abajo, para no tapar los botones de la cabecera */
+#toast.abajo{top:auto;bottom:calc(20px + env(safe-area-inset-bottom))}
 
 /* Perfiles */
 #p-perfiles{align-items:center;background:linear-gradient(var(--cielo) 0 62%,var(--hoja) 62%);
@@ -2059,12 +2061,12 @@ function faltan(){
   return queda;
 }
 let ultimo=Date.now(),avisado=0,toastId=0;
-function tostada(texto){
+function tostada(texto,abajo){
   const t=$('#toast');
   /* Con un diálogo abierto, el aviso tiene que ir dentro para verse por encima */
   (modal.open?modal:document.body).appendChild(t);
-  t.textContent=texto;t.classList.add('ver');
-  clearTimeout(toastId);toastId=setTimeout(()=>t.classList.remove('ver'),7000);
+  t.classList.toggle('abajo',!!abajo);t.textContent=texto;t.classList.add('ver');
+  clearTimeout(toastId);toastId=setTimeout(()=>t.classList.remove('ver'),abajo?4000:7000);
 }
 function avisar(){
   const f=faltan();
@@ -2122,6 +2124,7 @@ function pintaDescanso(b){
 let yo=null,pantalla='';
 function ir(p){
   callar();famCalla();
+  if($('#toast').classList.contains('abajo'))$('#toast').classList.remove('ver');
   zo=null;
   pararMel();mu=null;co=null;
   if(p==='perfiles')yo=null;
@@ -4530,13 +4533,16 @@ const haciendo=(p,se)=>{
 };
 const VARIANTES={papa:3,mama:3,abuelo:2,abuela:2,tio:2,tia:2},MAX_TIOS=4;
 const TITFAM={papa:'Papá',mama:'Mamá',abuelo:'Abuelo',abuela:'Abuela',tio:'Tío',tia:'Tía'};
-const PAREJAS={pm:['papa','mama','Papá y Mamá'],mm:['mama','mama','Mamá y Mamá'],pp:['papa','papa','Papá y Papá']};
+const PROG=['papa','mama'];
 /* Devuelve una familia completa y válida, o null si no hay ninguna */
 function leeFamilia(d){
   if(!d||typeof d!=='object'||Array.isArray(d))return null;
   const uno1=(x,t,si)=>{x=objeto(x);return{si:x.si===undefined?si:!!x.si,v:Math.min(VARIANTES[t]-1,num(x.v)),n:String(x.n===undefined||x.n===null?'':x.n).trim().slice(0,14)};};
-  const f={pareja:PAREJAS[d.pareja]?d.pareja:'pm',tios:[]},l=Array.isArray(d.prog)?d.prog:[],T=PAREJAS[f.pareja];
-  f.prog=[0,1].map(i=>uno1(l[i],T[i],false));
+  const f={tios:[]};let l=Array.isArray(d.prog)?d.prog:[];
+  /* Una versión anterior permitía dos mamás (mm) o dos papás (pp). Se queda quien aparecía
+     primero, en su sitio; el otro sitio queda sin marcar, para no inventar a nadie. */
+  if(d.pareja==='mm'||d.pareja==='pp'){const x=l.find(y=>objeto(y).si)||l[0];l=d.pareja==='mm'?[null,x]:[x,null];}
+  f.prog=PROG.map((t,i)=>uno1(l[i],t,false));
   ['pat','mat'].forEach(k=>{const a=objeto(d[k]);f[k]={abuelo:uno1(a.abuelo,'abuelo',false),abuela:uno1(a.abuela,'abuela',false)};});
   (Array.isArray(d.tios)?d.tios:[]).map(objeto).slice(0,MAX_TIOS).forEach(x=>{const t=x.t==='tia'?'tia':'tio',u=uno1(x,t,true);f.tios.push({t,v:u.v,n:u.n});});
   return f;
@@ -4544,12 +4550,10 @@ function leeFamilia(d){
 let familia=null;
 function cargarFam(){const crudo=leer(CLAVE_FAM);try{familia=leeFamilia(JSON.parse(crudo||'null'));}catch(e){familia=null;rescatar('familia',crudo);}}
 cargarFam();
-/* El nombre que han escrito o, si no hay, el de siempre. En parejas iguales, Mamá y Mami */
-const nomProg=(f,i)=>f.prog[i].n||(i&&f.pareja!=='pm'?(f.pareja==='mm'?'Mami':'Papi'):TITFAM[PAREJAS[f.pareja][i]]);
 /* Lista de quienes aparecen: id, g: grupo, t: tipo, v: variedad, n: nombre, propio: si lo han escrito */
 function gente(){
   const f=familia,l=[];if(!f)return l;
-  f.prog.forEach((x,i)=>{if(x.si)l.push({id:'p'+i,g:'padres',t:PAREJAS[f.pareja][i],v:x.v,n:nomProg(f,i),propio:true});});
+  f.prog.forEach((x,i)=>{if(x.si)l.push({id:'p'+i,g:'padres',t:PROG[i],v:x.v,n:x.n||TITFAM[PROG[i]],propio:true});});
   ['pat','mat'].forEach(g=>['abuelo','abuela'].forEach(t=>{const x=f[g][t];if(x.si)l.push({id:g+'-'+t,g,t,v:x.v,n:x.n||TITFAM[t],propio:!!x.n});}));
   f.tios.forEach((x,i)=>l.push({id:'t'+i,g:'tios',t:x.t,v:x.v,n:x.n||TITFAM[x.t],propio:!!x.n}));
   return l;
@@ -4568,7 +4572,11 @@ const barba=(c,o)=>`<path d="M23.500 55C25 71 36 78.500 50 78.500S75 71 76.500 5
 /* p: piel; r: ropa; c: pantalón o falda; a: detrás; s: sobre la ropa; h: pelo; x: encima de la cara; f: falda */
 const CARAS={
   papa0:{p:0,r:'#3B6637',c:'#5A6B7C',s:cuello('#F8D0AB'),h:`<path d="${CORTO}" fill="#4A3020"/>`},
-  papa1:{p:0,r:'#DDA63A',c:'#6B4F3A',s:cuello('#FFF1CF'),h:`<path d="${RAYA}" fill="#C58B45"/>`,x:gafas('#5B3A1E',9.500)},
+  /* Pelo corto con tupé, cejas, gafas rectangulares, barba clara recortada y camisa con pico */
+  papa1:{p:0,r:'#DDA63A',c:'#6B4F3A',s:'<path d="M42 74l8 17 8-17z" fill="#F8D0AB"/><path d="M41 73l-8 7 9 11 8 0zM59 73l8 7-9 11-8 0z" fill="#F1C35E" stroke="#B9832A" stroke-width="1.500" stroke-linejoin="round"/>',
+    b:'<path d="M23.500 55C25 71 36 78.500 50 78.500S75 71 76.500 55q-2 7-7 9-6 0-8-2-5-3-11.500-1Q43.500 59 38.500 62q-2 2-8 2-5-2-7-9z" fill="#B07A3C" opacity=".72"/>',
+    h:'<path d="M23 49C20 36 23 26 32 21c5-7 17-10 27-7 12 0 20 10 18 35l-4-3q0-9-4-14-19 3-36-1-6 5-6 15z" fill="#A8713A"/><path d="M35 23q10-7 23-4" stroke="#CC9A5C" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 41l12-1M56 40l12 1" stroke="#7E5226" stroke-width="3.500" stroke-linecap="round"/>',
+    x:'<g fill="#ffffff44" stroke="#4A2F1A" stroke-width="2.500"><rect x="29" y="45.500" width="18.500" height="13" rx="3"/><rect x="52.500" y="45.500" width="18.500" height="13" rx="3"/><path d="M47.500 50h5M29 50l-4-1M71 50l4-1"/></g>'},
   papa2:{p:1,r:'#6E9DB8',c:'#3F4A5E',s:cuello('#C65A3E'),h:`<path d="${CORTO}" fill="#28221F"/>`,b:barba('#28221F',1)},
   mama0:{p:0,r:'#FBEBC8',c:'#C65A3E',f:1,o:'#D3B77F',a:'<path d="M70 26c22-6 32 14 22 44-10-6-20-16-22-30z" fill="#7A4A2A"/>',h:`<path d="${RAYA}" fill="#7A4A2A"/><circle cx="76" cy="30" r="6" fill="#C65A3E"/>`},
   mama1:{p:0,r:'#8FAE84',c:'#5A6B7C',a:largo('#D98841'),s:rebeca('#FFF6DD'),h:`<path d="${RAYA}" fill="#D98841"/>`,x:gafas('#8A5A34',8.500)},
@@ -4660,22 +4668,21 @@ function abreFamilia(){
 const ffDe=c=>{const[a,b]=c.split('-');return a[0]==='p'&&a.length===2?ff.prog[+a[1]]:a[0]==='t'?ff.tios[+a[1]]:ff[a][b];};
 function verFamilia(sigue){
   adulto=true;
-  const y=sigue?modal.scrollTop:0,T=PAREJAS[ff.pareja];
+  const y=sigue?modal.scrollTop:0;
   const ficha=(c,t,def,cab)=>{const x=ffDe(c),si=x.si!==false;
     return`<div class="fam-caja">${cab||`<button class="fam-si" data-a="famSi" data-c="${c}" aria-pressed="${si}"><i aria-hidden="true">${si?'✓':''}</i>${def}</button>`}
       ${si?`<label class="campo">Nombre<input type="text" maxlength="14" autocomplete="off" data-fam="${c}" value="${esc(x.n)}" placeholder="${def}"></label>
       <div class="avatares fam-v" role="group" aria-label="Aspecto">${Array.from({length:VARIANTES[t]},(_,v)=>`<button data-a="famV" data-c="${c}" data-v="${v}" aria-label="${TITFAM[t]}, aspecto ${v+1}" aria-pressed="${x.v===v}">${ic('f-'+t+v)}</button>`).join('')}</div>`:''}</div>`;};
-  const lado=(k,i)=>`<h4>Por parte de ${esc(nomProg(ff,i))}</h4><div class="fam-dos">${ficha(k+'-abuelo','abuelo','Abuelo')}${ficha(k+'-abuela','abuela','Abuela')}</div>`;
+  const lado=(k,de)=>`<h4>Por parte de ${de}</h4><div class="fam-dos">${ficha(k+'-abuelo','abuelo','Abuelo')}${ficha(k+'-abuela','abuela','Abuela')}</div>`;
   abrir(`<h2>Mi familia en el jardín</h2><p>Elige quién forma parte de la familia y cómo queréis que se vean. Aparecerán por la casa según la hora del día.</p>
-    <h3>Padres y madres</h3>
-    <div class="niveles tres">${Object.keys(PAREJAS).map(k=>`<button data-a="famPareja" data-k="${k}" aria-pressed="${ff.pareja===k}">${PAREJAS[k][2]}</button>`).join('')}</div>
-    <p class="nota" style="margin-top:8px">Si en casa solo hay uno, desmarca al otro.</p>
-    <div>${[0,1].map(i=>ficha('p'+i,T[i],i&&T[0]===T[1]?(T[0]==='mama'?'Mami':'Papi'):TITFAM[T[i]])).join('')}</div>
-    <h3>Abuelos</h3>${lado('pat',0)}${lado('mat',1)}
+    <h3>Papá y Mamá</h3>
+    <p class="nota">Si en casa solo hay uno, desmarca al otro.</p>
+    <div>${PROG.map((t,i)=>ficha('p'+i,t,TITFAM[t])).join('')}</div>
+    <h3>Abuelos</h3>${lado('pat','papá')}${lado('mat','mamá')}
     <h3>Tíos y tías</h3>
     ${ff.tios.map((x,i)=>ficha('t'+i,x.t,TITFAM[x.t],`<div class="fam-cab"><div class="niveles par">${['tio','tia'].map(t=>`<button data-a="famTipo" data-c="t${i}" data-t="${t}" aria-pressed="${x.t===t}">${TITFAM[t]}</button>`).join('')}</div><button class="fam-x" data-a="famQuita" data-c="${i}" aria-label="Quitar a ${esc(x.n||TITFAM[x.t].toLowerCase())}">${ic('quitar')}</button></div>`)).join('')}
     ${ff.tios.length<MAX_TIOS?'<button class="btn claro" data-a="famMas" style="width:100%;margin-top:10px">+ Añadir tío o tía</button>':`<p class="nota" style="margin-top:8px">Caben hasta ${MAX_TIOS}.</p>`}
-    <details class="fam-h"><summary>Dónde está cada uno según la hora</summary>${HORAS_FAM.map((h,f)=>`<p><b>${h}</b><br>Padres y madres: ${SALAS[RUTINA.padres[f][0]].toLowerCase()}. Abuelos de ${esc(nomProg(ff,0))}: ${SALAS[RUTINA.pat[f][0]].toLowerCase()}. Abuelos de ${esc(nomProg(ff,1))}: ${SALAS[RUTINA.mat[f][0]].toLowerCase()}. Tíos y tías: ${SALAS[RUTINA.tios[f][0]].toLowerCase()}.</p>`).join('')}</details>
+    <details class="fam-h"><summary>Dónde está cada uno según la hora</summary>${HORAS_FAM.map((h,f)=>`<p><b>${h}</b><br>Papá y Mamá: ${SALAS[RUTINA.padres[f][0]].toLowerCase()}. Abuelos por parte de papá: ${SALAS[RUTINA.pat[f][0]].toLowerCase()}. Abuelos por parte de mamá: ${SALAS[RUTINA.mat[f][0]].toLowerCase()}. Tíos y tías: ${SALAS[RUTINA.tios[f][0]].toLowerCase()}.</p>`).join('')}</details>
     <p class="error" id="fam-err" role="alert"></p>
     <div class="fila"><button class="btn claro" data-a="famVolver">Volver</button><button class="btn" data-a="famGuarda">Guardar familia</button></div>`);
   modal.scrollTop=y;
@@ -4686,7 +4693,7 @@ function guardaFamilia(){
   const f=leeFamilia(ff);
   if(!escribir(CLAVE_FAM,JSON.stringify(f))){$('#fam-err').textContent='No se ha podido guardar: no queda espacio o el navegador no lo permite.';return;}
   familia=f;conservar();fotoUltima();
-  cierraFamilia();repasaFam(true);tostada('¡Familia guardada!');
+  cierraFamilia();repasaFam(true);tostada('¡Familia guardada!',true);
 }
 
 /* ---------- Mi cuarto ----------
@@ -5413,7 +5420,6 @@ const A={
   puertaTiempo:()=>puerta('tiempo'),
   puertaCopia:()=>puerta('copia'),
   puertaFamilia:()=>puerta('familia'),verFam:()=>abreFamilia(),
-  famPareja:b=>{ff.pareja=b.dataset.k;const[a,c]=ff.prog;if(ff.pareja!=='pm'&&a.v===c.v)c.v=(a.v+1)%3;verFamilia(true);},
   famSi:b=>{const x=ffDe(b.dataset.c);x.si=!x.si;verFamilia(true);},
   famV:b=>{ffDe(b.dataset.c).v=Number(b.dataset.v);verFamilia(true);},
   famTipo:b=>{const x=ffDe(b.dataset.c);x.t=b.dataset.t;verFamilia(true);},
